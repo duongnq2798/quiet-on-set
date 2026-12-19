@@ -1,10 +1,33 @@
-// temporary; Task 10 replaces it
-import { app, BrowserWindow } from 'electron';
-import path from 'node:path';
+import { app, BrowserWindow, ipcMain, session } from 'electron';
 import fs from 'node:fs';
+import path from 'node:path';
+import { CH, type TakeStatus } from '../shared/ipc';
+import { loadApiKey } from './env';
+import { realSdkFactory } from './sdkFactory';
+import { TakeSession, type TakeSink } from './takeSession';
+
+let win: BrowserWindow | null = null;
+const apiKey = loadApiKey(path.join(app.getAppPath(), '.env'));
+
+const send = (channel: string, payload: unknown) => {
+  if (win && !win.isDestroyed()) win.webContents.send(channel, payload);
+};
+const sink: TakeSink = {
+  status: (s: TakeStatus) => send(CH.status, s),
+  sample: (s) => send(CH.sample, s),
+  validation: (code) => send(CH.validation, code),
+  preview: (f) => send(CH.preview, f),
+  insights: (count) => send(CH.insights, count),
+};
+const take = new TakeSession(realSdkFactory(), sink, apiKey);
+
+ipcMain.handle(CH.hasKey, () => apiKey !== null);
+ipcMain.handle(CH.start, () => take.start());
+ipcMain.handle(CH.stop, () => take.stop());
 
 app.whenReady().then(() => {
-  const win = new BrowserWindow({
+  session.defaultSession.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
+  win = new BrowserWindow({
     width: 1100,
     height: 760,
     backgroundColor: '#101114',
@@ -15,13 +38,25 @@ app.whenReady().then(() => {
       nodeIntegration: false,
     },
   });
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.on('will-navigate', (e) => e.preventDefault());
+  win.on('close', () => void take.stop());
   win.loadFile(path.join(__dirname, 'index.html'));
+
   const snap = process.env.QOS_SNAPSHOT;
   if (snap) {
     win.webContents.once('did-finish-load', () => setTimeout(async () => {
-      fs.writeFileSync(snap, (await win.webContents.capturePage()).toPNG());
+      fs.writeFileSync(snap, (await win!.webContents.capturePage()).toPNG());
       app.quit();
     }, 800));
   }
+});
+
+let quitting = false;
+app.on('before-quit', (e) => {
+  if (quitting || !take.active) return;
+  e.preventDefault();
+  quitting = true;
+  void take.stop().finally(() => app.quit());
 });
 app.on('window-all-closed', () => app.quit());
