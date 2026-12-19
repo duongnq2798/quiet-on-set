@@ -23,3 +23,7 @@ The playbook's website criteria are adapted to an app screen judged from an 80 s
 - Borrow from A: the stage-light moment. When QUIET ON SET lights, its red spills over the room and the monitor edge. During a take the left column compacts so the scene is as large as A's.
 - Borrow from B: the live chest-trace panel with the lit stretches in red and the LED wind meter (the clearest proof that a real signal drives the wind), the plain-words take notes ("Most wind at 10.3 s; light on 19.0–20.0 s"), and the A/B keys as two latching keycaps.
 - Fix before building: the accent's 1° margin (move the green a few degrees, or accept it and log why); the sample route must keep the camera shown off; bundle all fonts locally (Chillax from Fontshare, Geist Mono, and any borrowed face).
+
+## Owner's pick (19/12/2026)
+
+**C · The open window** is the base, with the borrowings listed above from A (the stage-light spill, a larger scene during a take) and B (live chest-trace panel, LED wind meter, plain-words take notes, latching A/B keycaps).
