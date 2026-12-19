@@ -17,8 +17,10 @@
   },
   "devDependencies": {
     "@types/node": "26.6.12",
+    "axe-core": "4.14.1",
     "electron": "43.8.1",
     "esbuild": "0.28.2",
+    "puppeteer-core": "26.3.0",
     "typescript": "7.1.2",
     "vitest": "5.1.2"
   }
