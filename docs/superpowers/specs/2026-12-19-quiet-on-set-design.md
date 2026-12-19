@@ -82,7 +82,7 @@ spike/           bản thử, giữ lại để tham chiếu
   - Có sự kiện `insight` thì tăng bộ đếm và báo về renderer **chỉ con số đó**.
 - `sdkFactory.ts` tách việc tạo SDK ra riêng để test có thể thay bằng SDK giả.
 - `preview.ts` thu nhỏ khung hình từ `videoOutput` (đã thấy định dạng 0, tức RGB) xuống 160 px và lật như gương. Chỉ gửi trong lúc mở camera và hiệu chỉnh, không quá 10 hình mỗi giây.
-- **Câu hỏi mở cần thử đầu tiên:** chỉ yêu cầu `[MetricType.CHEST_BREATHING]` thì SDK có chạy không, có còn insight không. Nếu chạy được, đó là lớp chặn insight thứ hai. Nếu không, giữ `breathingMetrics` và dựa vào bộ hẹn giờ 34 giây.
+- **Đã thử (19/12):** chỉ yêu cầu `[MetricType.CHEST_BREATHING]` thì SDK vẫn chạy, 61 giây ra 1822 mẫu ngực và 0 insight. Ứng dụng dùng cấu hình này làm lớp chặn insight thứ hai. SDK chỉ bắt đầu chạy khi mã kiểm tra về 0, nên màn hình mở camera phải hướng dẫn chỉnh khung hình theo mã (xem `spike/RESULTS.md`).
 
 **Kênh IPC.** Chỉ có các kênh sau, và mọi giá trị đều kiểm tra kiểu ở tiến trình chính.
 
@@ -158,7 +158,7 @@ spike/           bản thử, giữ lại để tham chiếu
 | Đọc to | `hold` hoặc `lost` ít nhất 65% thời gian (bản nháp đo được 73%) |
 | 1,5 giây sau khi bỏ tay che camera | Gió dưới 0,01 trong cả 3 lần |
 | Thở theo phím (lệch −0,4 giây đã đo) | Ít nhất 75% các khoảng thở ra có gió trung bình lớn hơn 0,2 (đo được 15/18), và gió trung bình lúc thở ra gấp ít nhất 1,8 lần lúc hít vào (đo được 2,0). |
-| Xoay vai | Ghi nhận số lần bị chặn để đưa vào bài. Không đặt ngưỡng đạt, vì đây là giới hạn đã biết. |
+| Xoay vai | Ghi nhận số lần bị chặn để đưa vào bài. Không đặt ngưỡng đạt, vì đây là giới hạn đã biết. Đã đo trên bản ghi thật (19/12): gate chặn 4/5 lần. |
 
 Ghi chú 19/12: chạy thử bản nháp trên dữ liệu thật cho thấy tiêu chí cũ "80% khoảng hít vào có gió dưới 0,1" không đạt được (8/19). Lý do một phần nằm ở chính dữ liệu: người thử tự bấm phím nên nhãn hít vào lệch. Vì vậy tiêu chí được đổi sang tỷ lệ gió thở ra so với hít vào. Thời gian giữ của `Gate` được tăng từ 1.000 lên 1.500 ms, giúp đọc to bị chặn 73% thay vì 62%.
 
@@ -184,7 +184,7 @@ Hai nút: **Đồng ý, bật camera khi thu** và **Không, chỉ nghe bản m�
 |---|---|---|
 | Xác thực SDK với `cont-api.physiology.presagetech.com:443` | Đã đo | Bắt buộc. Mỗi lượt trừ credit của chủ key. |
 | Telemetry | Tắt | `enableTelemetry: false` |
-| Insight LLM (nhịp thở gửi sang LLM gateway của Presage) | 0 lần trong 3 phiên dưới 38 giây | Hẹn giờ tắt ở giây 34, đếm insight và ghi vào nhật ký, không hiển thị nội dung. Có thể thêm lớp chặn bằng cách chỉ yêu cầu `CHEST_BREATHING`. |
+| Insight LLM (nhịp thở gửi sang LLM gateway của Presage) | 0 lần trong 3 phiên dưới 38 giây | Hẹn giờ tắt ở giây 34, đếm insight và ghi vào nhật ký, không hiển thị nội dung. Chỉ yêu cầu `CHEST_BREATHING` (đã đo: 61 giây, 0 insight). |
 | 3 máy chủ CloudFront qua cổng 80 | Chỉ thấy ở lượt đo đầu, chưa rõ mục đích | Đo lại trên bản cuối. Bài viết ghi đúng mức đã biết. |
 | Chính app | Không có | CSP ở renderer `default-src 'self'; connect-src 'none'`. Tiến trình chính không tự gọi mạng. |
 
@@ -252,7 +252,7 @@ Hai nút: **Đồng ý, bật camera khi thu** và **Không, chỉ nghe bản m�
 
 ## 11. Rủi ro và giới hạn đã biết
 
-- **Xoay vai** có thể tạo gió nhầm, vì ngưỡng độ dốc chỉ bắt được một phần. Bài viết sẽ nói thẳng điều này.
+- **Xoay vai** có thể tạo gió nhầm, vì ngưỡng độ dốc chỉ bắt được một phần (trên bản ghi thật: chặn 4/5 lần). Bài viết sẽ nói thẳng điều này.
 - **Số liệu mới có từ một người trên một máy.** Ngưỡng có thể cần chỉnh cho người khác; bài viết ghi rõ phạm vi này.
 - **Insight:** cơ chế mới suy ra từ quan sát, Presage chưa xác nhận. App vẫn đếm insight và hiển thị con số nếu có.
 - **Kết nối CloudFront qua cổng 80** chưa rõ mục đích.

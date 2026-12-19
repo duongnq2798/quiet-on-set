@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+  <title>Quiet on Set</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <main class="bench">
+    <header>
+      <h1>Quiet on Set <small>bench</small></h1>
+      <p id="status" role="status">Camera off.</p>
+    </header>
+    <section class="row">
+      <canvas id="preview" width="160" height="90" aria-label="Camera framing preview"></canvas>
+      <div class="meters">
+        <p id="light" class="light off">CAMERA OFF</p>
+        <div class="wind"><div id="wind-bar"></div></div>
+        <p id="phase">Idle</p>
+      </div>
+    </section>
+    <canvas id="plot" width="900" height="160" aria-label="Chest trace, last 10 seconds"></canvas>
+    <nav>
+      <button id="record">Record take</button>
+      <button id="stop" disabled>Stop</button>
+      <button id="sample">Sample take</button>
+      <span id="takes"></span>
+    </nav>
+    <p class="note">Not a medical device. Breath is only a controller here.</p>
+  </main>
+  <script src="renderer.js"></script>
+</body>
+</html>

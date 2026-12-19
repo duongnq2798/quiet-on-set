@@ -48,3 +48,17 @@ Mã đo trong thư mục này chỉ dùng để thử và sẽ bỏ đi. Riêng 
 3. Lời nói làm hỏng tín hiệu. Cảnh thu tiếng động vì vậy phải là một phòng thu im lặng, đúng như phòng tiếng động thật, nơi người chơi thở mà không phát ra tiếng.
 4. Chỉ dùng sóng ngực. Không hứa đo bằng bụng trên camera laptop.
 5. Insight LLM gửi nhịp thở ra khỏi máy. Mỗi lượt thu bật một phiên SDK riêng và tắt trước 35 giây chạy thì không có insight (đã đo 3/3 phiên). Ứng dụng vẫn ghi lại và báo nếu có insight đến, đồng thời không hiển thị nội dung insight.
+
+## Phép thử chỉ yêu cầu sóng ngực (19/12, `scripts/probe-chest-only.cjs`)
+
+| Lần | Yêu cầu | Kết quả |
+|---|---|---|
+| 1–2 | `CHEST_BREATHING` | Không chạy sau 40 giây. Mã kiểm tra đứng ở 7 (không thấy ngực) và 16 (mặt quá thấp). |
+| Đối chứng | `breathingMetrics` | Cũng không chạy, đứng ở mã 7. Vậy lỗi do khung hình, không do bộ chỉ số. |
+| Ảnh khung hình | | Camera chĩa lên trần, ngực bị cắt ở mép dưới. Sau khi gập màn hình về phía người ngồi thì SDK chạy. |
+| 3 | `CHEST_BREATHING` | Chạy 61 giây, 1822 mẫu ngực (khoảng 30 Hz), **0 insight** dù đã qua mốc 41 giây. |
+
+- Ứng dụng chỉ yêu cầu `CHEST_BREATHING`. Đây là lớp chặn insight thứ hai, cùng với bộ hẹn giờ tắt ở giây 34.
+- SDK **không chạy cho tới khi mã kiểm tra về 0**. Màn hình mở camera phải chỉ rõ cách chỉnh khung hình theo mã (nhất là mã 7), có ảnh xem trước.
+- Giới hạn: một lần 61 giây, một người, một máy.
+
