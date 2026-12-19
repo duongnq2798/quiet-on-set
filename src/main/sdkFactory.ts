@@ -1,10 +1,13 @@
-import { breathingMetrics, CameraSelection, SmartSpectraLogLevel, SmartSpectraSDK } from '@smartspectra/node-sdk';
+import { CameraSelection, MetricType, SmartSpectraLogLevel, SmartSpectraSDK } from '@smartspectra/node-sdk';
 import { decodeMetrics } from '@smartspectra/node-sdk/messages';
 import type { ChestSample } from '../shared/ipc';
 import type { SdkFactory, SdkLike } from './takeSession';
 
-/** Provisional: the combination the spike proved. scripts/probe-chest-only.cjs decides whether chest-only is enough. */
-export const REQUESTED_METRICS: number[] = [...breathingMetrics];
+/**
+ * Chest trace only. Probe 19/12 (scripts/probe-chest-only.cjs): 61 s running, 1822 chest samples,
+ * 0 insights, where the full breathing set got its first auto LLM insight at ~41 s.
+ */
+export const REQUESTED_METRICS: number[] = [MetricType.CHEST_BREATHING];
 
 const toNumber = (v: unknown): number => (typeof v === 'number' ? v : Number(String(v)));
 

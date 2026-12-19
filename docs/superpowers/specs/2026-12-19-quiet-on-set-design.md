@@ -82,7 +82,7 @@ spike/           bản thử, giữ lại để tham chiếu
   - Có sự kiện `insight` thì tăng bộ đếm và báo về renderer **chỉ con số đó**.
 - `sdkFactory.ts` tách việc tạo SDK ra riêng để test có thể thay bằng SDK giả.
 - `preview.ts` thu nhỏ khung hình từ `videoOutput` (đã thấy định dạng 0, tức RGB) xuống 160 px và lật như gương. Chỉ gửi trong lúc mở camera và hiệu chỉnh, không quá 10 hình mỗi giây.
-- **Câu hỏi mở cần thử đầu tiên:** chỉ yêu cầu `[MetricType.CHEST_BREATHING]` thì SDK có chạy không, có còn insight không. Nếu chạy được, đó là lớp chặn insight thứ hai. Nếu không, giữ `breathingMetrics` và dựa vào bộ hẹn giờ 34 giây.
+- **Đã thử (19/12):** chỉ yêu cầu `[MetricType.CHEST_BREATHING]` thì SDK vẫn chạy, 61 giây ra 1822 mẫu ngực và 0 insight. Ứng dụng dùng cấu hình này làm lớp chặn insight thứ hai. SDK chỉ bắt đầu chạy khi mã kiểm tra về 0, nên màn hình mở camera phải hướng dẫn chỉnh khung hình theo mã (xem `spike/RESULTS.md`).
 
 **Kênh IPC.** Chỉ có các kênh sau, và mọi giá trị đều kiểm tra kiểu ở tiến trình chính.
 
@@ -184,7 +184,7 @@ Hai nút: **Đồng ý, bật camera khi thu** và **Không, chỉ nghe bản m�
 |---|---|---|
 | Xác thực SDK với `cont-api.physiology.presagetech.com:443` | Đã đo | Bắt buộc. Mỗi lượt trừ credit của chủ key. |
 | Telemetry | Tắt | `enableTelemetry: false` |
-| Insight LLM (nhịp thở gửi sang LLM gateway của Presage) | 0 lần trong 3 phiên dưới 38 giây | Hẹn giờ tắt ở giây 34, đếm insight và ghi vào nhật ký, không hiển thị nội dung. Có thể thêm lớp chặn bằng cách chỉ yêu cầu `CHEST_BREATHING`. |
+| Insight LLM (nhịp thở gửi sang LLM gateway của Presage) | 0 lần trong 3 phiên dưới 38 giây | Hẹn giờ tắt ở giây 34, đếm insight và ghi vào nhật ký, không hiển thị nội dung. Chỉ yêu cầu `CHEST_BREATHING` (đã đo: 61 giây, 0 insight). |
 | 3 máy chủ CloudFront qua cổng 80 | Chỉ thấy ở lượt đo đầu, chưa rõ mục đích | Đo lại trên bản cuối. Bài viết ghi đúng mức đã biết. |
 | Chính app | Không có | CSP ở renderer `default-src 'self'; connect-src 'none'`. Tiến trình chính không tự gọi mạng. |
 

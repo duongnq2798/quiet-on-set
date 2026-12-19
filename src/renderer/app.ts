@@ -165,7 +165,7 @@ function frame(now: number) {
     if (v.phase === 'performing' && v.sceneS !== null) a.recorder.write(v.sceneS, f.wind, f.gate.state !== 'ok');
     const quiet = f.gate.state !== 'ok';
     lightEl.className = `light ${v.phase === 'opening' ? 'off' : quiet ? 'quiet' : 'ok'}`;
-    lightEl.textContent = v.phase === 'opening' ? 'CAMERA ON · framing' : quiet ? `QUIET ON SET · ${gateText(f.gate)}` : 'ROLLING';
+    lightEl.textContent = v.phase === 'opening' ? `CAMERA ON · ${f.gate.validation ? VALIDATION_TEXT[f.gate.validation] ?? 'Adjust your framing' : 'framing'}` : quiet ? `QUIET ON SET · ${gateText(f.gate)}` : 'ROLLING';
     const cal = a.engine.calibration;
     phaseEl.textContent = v.phase === 'calibrating' ? `Calibrating: breathe in, then out (${((FLOW.calibrateMs - v.phaseElapsedMs) / 1000).toFixed(1)} s)`
       : v.phase === 'countdown' ? `${Math.ceil((FLOW.countdownMs - v.phaseElapsedMs) / 1000)}…`

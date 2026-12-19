@@ -3,7 +3,7 @@ body { margin: 0; padding: 24px; }
 h1 { font-size: 28px; margin: 0; } h1 small { font-size: 14px; color: #9a978f; font-weight: 400; }
 .bench { display: grid; gap: 16px; max-width: 960px; }
 .row { display: flex; gap: 24px; align-items: center; }
-#preview { background: #000; border-radius: 6px; width: 160px; height: 90px; }
+#preview { background: #000; border-radius: 6px; width: 320px; height: 180px; }
 .meters { flex: 1; display: grid; gap: 8px; }
 .light { margin: 0; font-weight: 700; letter-spacing: .08em; padding: 6px 12px; border-radius: 6px; width: fit-content; }
 .light.off { background: #2a2c31; color: #9a978f; }
