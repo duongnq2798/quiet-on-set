@@ -8,6 +8,10 @@ export class FakeSdk extends EventEmitter implements SdkLike {
   destroyCalls = 0;
   startError: (Error & { code?: number }) | null = null;
   stopError: Error | null = null;
+  /** When set, stopAsync() waits for this promise (models a slow SDK teardown). */
+  stopGate: Promise<void> | null = null;
+  /** When true, destroy() never resolves. */
+  destroyHang = false;
   useCamera(): this {
     return this;
   }
@@ -17,14 +21,16 @@ export class FakeSdk extends EventEmitter implements SdkLike {
   }
   async stopAsync(): Promise<void> {
     this.stopCalls++;
+    if (this.stopGate) await this.stopGate;
     if (this.stopError) throw this.stopError;
   }
   async destroy(): Promise<void> {
     this.destroyCalls++;
+    if (this.destroyHang) await new Promise<void>(() => {});
   }
 }
 
-export function fakeFactory(opts: { hasCamera?: boolean; startError?: Error & { code?: number } } = {}) {
+export function fakeFactory(opts: { hasCamera?: boolean; startError?: Error & { code?: number }; destroyHang?: boolean } = {}) {
   const made: FakeSdk[] = [];
   const factory: SdkFactory = {
     hasCamera: () => opts.hasCamera ?? true,
@@ -32,6 +38,7 @@ export function fakeFactory(opts: { hasCamera?: boolean; startError?: Error & { 
     create: () => {
       const sdk = new FakeSdk();
       sdk.startError = opts.startError ?? null;
+      sdk.destroyHang = opts.destroyHang ?? false;
       made.push(sdk);
       return sdk;
     },

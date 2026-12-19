@@ -20,18 +20,18 @@ describe('TakeSession', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
-  it('refuses to start without a key and never creates an SDK', () => {
+  it('refuses to start without a key and never creates an SDK', async () => {
     const { factory, made } = fakeFactory();
     const k = sink();
-    expect(new TakeSession(factory, k.s, null).start()).toBe(false);
+    expect(await new TakeSession(factory, k.s, null).start()).toBe(false);
     expect(made).toHaveLength(0);
     expect(k.statuses()).toEqual([{ phase: 'error', errorKind: 'no-key' }]);
   });
 
-  it('reports a camera error when there is no camera', () => {
+  it('reports a camera error when there is no camera', async () => {
     const { factory } = fakeFactory({ hasCamera: false });
     const k = sink();
-    expect(new TakeSession(factory, k.s, 'key').start()).toBe(false);
+    expect(await new TakeSession(factory, k.s, 'key').start()).toBe(false);
     expect(k.statuses()).toEqual([{ phase: 'error', errorKind: 'camera' }]);
   });
 
@@ -39,7 +39,7 @@ describe('TakeSession', () => {
     const { factory, made } = fakeFactory();
     const k = sink();
     const t = new TakeSession(factory, k.s, 'key');
-    expect(t.start()).toBe(true);
+    expect(await t.start()).toBe(true);
     expect(k.statuses()).toEqual([{ phase: 'opening' }]);
     await vi.advanceTimersByTimeAsync(6000);
     made[0].emit('processingStatus', 3);
@@ -57,18 +57,18 @@ describe('TakeSession', () => {
   it('fails with start-timeout when the SDK never runs', async () => {
     const { factory, made } = fakeFactory();
     const k = sink();
-    new TakeSession(factory, k.s, 'key').start();
+    await new TakeSession(factory, k.s, 'key').start();
     await vi.advanceTimersByTimeAsync(SESSION.startTimeoutMs);
     await flush();
     expect(made[0].destroyCalls).toBe(1);
     expect(k.statuses().at(-1)).toEqual({ phase: 'error', errorKind: 'start-timeout' });
   });
 
-  it('counts insights but never forwards their content', () => {
+  it('counts insights but never forwards their content', async () => {
     const { factory, made } = fakeFactory();
     const k = sink();
     const t = new TakeSession(factory, k.s, 'key');
-    t.start();
+    await t.start();
     made[0].emit('insight', Buffer.from('SECRET breathing rate 12.8'), 7);
     expect(t.insights).toBe(1);
     expect(k.calls.filter((c) => c.ch === 'insights')).toEqual([{ ch: 'insights', v: 1 }]);
@@ -85,7 +85,7 @@ describe('TakeSession', () => {
   ])('maps SDK error code %i to %s after tearing down', async (code, kind) => {
     const { factory, made } = fakeFactory();
     const k = sink();
-    new TakeSession(factory, k.s, 'key').start();
+    await new TakeSession(factory, k.s, 'key').start();
     made[0].emit('error', code, 'boom', false);
     await flush();
     expect(made[0].destroyCalls).toBe(1);
@@ -96,27 +96,68 @@ describe('TakeSession', () => {
     const err = Object.assign(new Error('bad key'), { code: 2 });
     const { factory, made } = fakeFactory({ startError: err });
     const k = sink();
-    expect(new TakeSession(factory, k.s, 'key').start()).toBe(false);
+    expect(await new TakeSession(factory, k.s, 'key').start()).toBe(false);
     await flush();
     expect(made[0].destroyCalls).toBe(1);
     expect(k.statuses().at(-1)).toEqual({ phase: 'error', errorKind: 'auth', detail: 'bad key' });
   });
 
-  it('forwards samples and only changed validation codes', () => {
+  it('reports a start() exception before start resolves, without waiting for teardown', async () => {
+    const err = Object.assign(new Error('bad key'), { code: 2 });
+    const { factory } = fakeFactory({ startError: err, destroyHang: true });
+    const k = sink();
+    expect(await new TakeSession(factory, k.s, 'key').start()).toBe(false);
+    expect(k.statuses().at(-1)).toEqual({ phase: 'error', errorKind: 'auth', detail: 'bad key' });
+  });
+
+  it('a start during teardown waits for it, then opens a fresh SDK', async () => {
     const { factory, made } = fakeFactory();
     const k = sink();
-    new TakeSession(factory, k.s, 'key').start();
+    const t = new TakeSession(factory, k.s, 'key');
+    await t.start();
+    let release!: () => void;
+    made[0].stopGate = new Promise<void>((r) => (release = r));
+    const stopping = t.stop();
+    const starting = t.start();
+    await flush();
+    expect(made).toHaveLength(1);
+    release();
+    await stopping;
+    expect(await starting).toBe(true);
+    expect(made).toHaveLength(2);
+    expect(made[0].destroyCalls).toBe(1);
+    expect(k.statuses().at(-1)).toEqual({ phase: 'opening' });
+  });
+
+  it('is busy until teardown has finished', async () => {
+    const { factory, made } = fakeFactory();
+    const t = new TakeSession(factory, sink().s, 'key');
+    await t.start();
+    let release!: () => void;
+    made[0].stopGate = new Promise<void>((r) => (release = r));
+    const stopping = t.stop();
+    expect(t.active).toBe(false);
+    expect(t.busy).toBe(true);
+    release();
+    await stopping;
+    expect(t.busy).toBe(false);
+  });
+
+  it('forwards samples and only changed validation codes', async () => {
+    const { factory, made } = fakeFactory();
+    const k = sink();
+    await new TakeSession(factory, k.s, 'key').start();
     made[0].emit('metrics', metricsBuf([{ tMs: 1, chest: 0.5 }, { tMs: 2, chest: 0.6 }]), 0);
     for (const code of [0, 0, 12, 12, 0]) made[0].emit('validationStatus', code, 0, 'hint');
     expect(k.calls.filter((c) => c.ch === 'sample').map((c) => c.v)).toEqual([{ tMs: 1, chest: 0.5 }, { tMs: 2, chest: 0.6 }]);
     expect(k.calls.filter((c) => c.ch === 'validation').map((c) => c.v)).toEqual([0, 12, 0]);
   });
 
-  it('ignores a second start while active', () => {
+  it('ignores a second start while active', async () => {
     const { factory, made } = fakeFactory();
     const t = new TakeSession(factory, sink().s, 'key');
-    expect(t.start()).toBe(true);
-    expect(t.start()).toBe(false);
+    expect(await t.start()).toBe(true);
+    expect(await t.start()).toBe(false);
     expect(made).toHaveLength(1);
   });
 
@@ -124,7 +165,7 @@ describe('TakeSession', () => {
     const { factory, made } = fakeFactory();
     const k = sink();
     const t = new TakeSession(factory, k.s, 'key');
-    t.start();
+    await t.start();
     await Promise.all([t.stop(), t.stop()]);
     expect(made[0].destroyCalls).toBe(1);
     const before = k.calls.length;
@@ -138,7 +179,7 @@ describe('TakeSession', () => {
     const { factory, made } = fakeFactory();
     const k = sink();
     const t = new TakeSession(factory, k.s, 'key');
-    t.start();
+    await t.start();
     made[0].stopError = new Error('stop failed');
     await t.stop();
     expect(made[0].destroyCalls).toBe(1);
@@ -148,7 +189,7 @@ describe('TakeSession', () => {
   it('sends previews while opening and for the first 7 s of running only, at most every 100 ms', async () => {
     const { factory, made } = fakeFactory();
     const k = sink();
-    new TakeSession(factory, k.s, 'key').start();
+    await new TakeSession(factory, k.s, 'key').start();
     const frame = () => made[0].emit('videoOutput', new Uint8Array(4 * 4 * 3), 4, 4, 12, 0, 0);
     frame();
     frame();

@@ -58,6 +58,7 @@ export class TakeSession {
   private lastValidation: number | null = null;
   private lastPreviewAt = -Infinity;
   private insightCount = 0;
+  private starting = false;
 
   constructor(private readonly factory: SdkFactory, private readonly sink: TakeSink, private readonly apiKey: string | null) {}
 
@@ -65,12 +66,27 @@ export class TakeSession {
     return this.sdk !== null;
   }
 
+  /** True from start() until the SDK teardown has finished. */
+  get busy(): boolean {
+    return this.sdk !== null || this.teardown !== null || this.starting;
+  }
+
   get insights(): number {
     return this.insightCount;
   }
 
-  start(): boolean {
-    if (this.sdk || this.teardown) return false;
+  /** Opens one SDK session. Waits for a previous session's teardown first. */
+  async start(): Promise<boolean> {
+    if (this.sdk || this.starting) return false;
+    if (this.teardown) {
+      this.starting = true;
+      try {
+        await this.teardown;
+      } finally {
+        this.starting = false;
+      }
+      if (this.sdk) return false;
+    }
     if (!this.apiKey) {
       this.sink.status({ phase: 'error', errorKind: 'no-key' });
       return false;
@@ -96,8 +112,10 @@ export class TakeSession {
       sdk.useCamera(this.factory.camera(), { ...SESSION.camera });
       sdk.start();
     } catch (e) {
+      // Report now, before start() resolves, so the renderer still has the take open to show it.
       const err = e as { code?: unknown; message?: string };
-      void this.fail(errorKindFor(err.code), err.message ?? String(e));
+      this.sink.status({ phase: 'error', errorKind: errorKindFor(err.code), detail: err.message ?? String(e) });
+      void this.tearDown();
       return false;
     }
     this.sink.status({ phase: 'opening' });

@@ -86,6 +86,7 @@ function finish(keep: boolean) {
   setButtons(false);
   lightEl.className = 'light off';
   lightEl.textContent = 'CAMERA OFF';
+  preview.clearRect(0, 0, preview.canvas.width, preview.canvas.height);
   renderTakes();
 }
 
@@ -106,15 +107,20 @@ function onSample(s: ChestSample, arrival: number) {
 }
 
 window.qos.onStatus((s: TakeStatus) => {
+  if (s.phase === 'error') { // shown even if the take already closed
+    setStatus(ERROR_TEXT[s.errorKind ?? 'sdk']);
+    if (active?.mode === 'live') finish(false);
+    return;
+  }
   if (!active || active.mode !== 'live') return;
   if (s.phase === 'running') active.flow.running(performance.now());
-  if (s.phase === 'error') { setStatus(ERROR_TEXT[s.errorKind ?? 'sdk']); finish(false); }
   if (s.phase === 'stopped' && active.flow.view(performance.now()).phase !== 'done') { setStatus('Stopped.'); finish(false); }
 });
 window.qos.onSample((s) => onSample(s, performance.now()));
 window.qos.onValidation((code) => active?.engine.pushValidation(code));
 window.qos.onInsights((n) => { insights = n; });
 window.qos.onPreview((f) => {
+  if (active?.mode !== 'live') return;
   const img = new ImageData(new Uint8ClampedArray(f.rgba), f.w, f.h);
   preview.canvas.width = f.w;
   preview.canvas.height = f.h;
@@ -171,7 +177,7 @@ function frame(now: number) {
       : v.phase === 'countdown' ? `${Math.ceil((FLOW.countdownMs - v.phaseElapsedMs) / 1000)}…`
         : v.phase === 'performing' ? `Scene ${v.sceneS!.toFixed(1)} / ${TAKE.durationS} s · polarity ${cal.polarity} scale ${cal.scale.toFixed(2)}${cal.confident ? '' : ' (default)'} · insights ${insights}`
           : v.phase === 'opening' ? `Opening camera… ${(v.phaseElapsedMs / 1000).toFixed(0)} s` : v.phase;
-    if (v.phase === 'done') { setStatus(`${a.take.label} recorded.`); finish(true); }
+    if (v.phase === 'done') { a.recorder.finish(); setStatus(`${a.take.label} recorded.`); finish(true); }
   } else if (playing) {
     const s = (now - playing.startAt) / 1000;
     if (s >= TAKE.durationS) { playing = null; phaseEl.textContent = 'Idle'; }

@@ -1,8 +1,9 @@
-import { app, BrowserWindow, ipcMain, session } from 'electron';
+import { app, BrowserWindow, ipcMain, Menu, session } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
 import { CH, type TakeStatus } from '../shared/ipc';
 import { loadApiKey } from './env';
+import { guardQuit, guardRenderer } from './lifecycle';
 import { realSdkFactory } from './sdkFactory';
 import { TakeSession, type TakeSink } from './takeSession';
 
@@ -26,6 +27,7 @@ ipcMain.handle(CH.start, () => take.start());
 ipcMain.handle(CH.stop, () => take.stop());
 
 app.whenReady().then(() => {
+  Menu.setApplicationMenu(null); // no Ctrl+R reload or DevTools mid-take
   session.defaultSession.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
   win = new BrowserWindow({
     width: 1100,
@@ -36,11 +38,13 @@ app.whenReady().then(() => {
       contextIsolation: true,
       sandbox: true,
       nodeIntegration: false,
+      backgroundThrottling: false, // keep recording when the window is hidden
     },
   });
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (e) => e.preventDefault());
   win.on('close', () => void take.stop());
+  guardRenderer(win.webContents, take);
   win.loadFile(path.join(__dirname, 'index.html'));
 
   const snap = process.env.QOS_SNAPSHOT;
@@ -52,11 +56,5 @@ app.whenReady().then(() => {
   }
 });
 
-let quitting = false;
-app.on('before-quit', (e) => {
-  if (quitting || !take.active) return;
-  e.preventDefault();
-  quitting = true;
-  void take.stop().finally(() => app.quit());
-});
+guardQuit(app, take);
 app.on('window-all-closed', () => app.quit());

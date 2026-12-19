@@ -16,14 +16,42 @@ describe('take', () => {
 });
 
 describe('TakeRecorder', () => {
-  it('writes the frame for each scene time and fills skipped frames', () => {
+  it('fills frames skipped by a short renderer hiccup with the next value', () => {
     const t = createTake(1, 'Take 1', 'live');
     const r = new TakeRecorder(t);
     r.write(0, 0.2, false);
-    r.write(1, 0.8, true); // renderer stalled for a second
-    for (let i = 1; i <= 30; i++) expect(t.wind[i]).toBeCloseTo(0.8);
-    expect(gatedAt(t, 0.5)).toBe(true);
+    r.write(0.2, 0.8, false); // 200 ms between frames
+    for (let i = 1; i <= 6; i++) expect(t.wind[i]).toBeCloseTo(0.8);
+    expect(gatedAt(t, 0.1)).toBe(false);
     expect(t.wind[0]).toBeCloseTo(0.2);
+  });
+  it('marks a long stall as gated silence instead of inventing wind', () => {
+    const t = createTake(1, 'Take 1', 'live');
+    const r = new TakeRecorder(t);
+    r.write(0, 0.2, false);
+    r.write(1, 0.8, false); // renderer stalled for a second
+    for (let i = 1; i < 30; i++) {
+      expect(t.wind[i]).toBe(0);
+      expect(t.gated[i]).toBe(1);
+    }
+    expect(t.wind[30]).toBeCloseTo(0.8);
+    expect(t.gated[30]).toBe(0);
+  });
+  it('finish() marks frames never written up to the end of its window as gated', () => {
+    const t = createTake(1, 'Take 1', 'live');
+    const r = new TakeRecorder(t);
+    r.write(10, 0.5, false);
+    r.finish();
+    expect(t.wind[300]).toBeCloseTo(0.5);
+    expect(t.gated[301]).toBe(1);
+    expect(t.gated[599]).toBe(1);
+    expect(t.wind[599]).toBe(0);
+    const p = createTake(2, 'Punch', 'live');
+    const q = new TakeRecorder(p, 4, 8);
+    q.write(4, 1, false);
+    q.finish();
+    expect(p.gated[239]).toBe(1);
+    expect(p.gated[240]).toBe(0);
   });
   it('ignores writes outside its window', () => {
     const t = createTake(1, 'Punch', 'live');
