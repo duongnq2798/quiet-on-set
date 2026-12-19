@@ -2964,3 +2964,29 @@ git commit -m "feat: bench screen runs a full live or sample take"
 
 - Cập nhật `spike/RESULTS.md` và memory với kết quả phép thử chỉ yêu cầu sóng ngực, cùng số lần xoay vai bị chặn ở Task 7.
 - Viết **Kế hoạch 2** (giao diện) sau một vòng thiết kế hình ảnh: cảnh thuyền, bảng tín hiệu, đèn QUIET ON SET, A/B, thu chèn, thẻ đồng ý, màn hình lỗi, nhật ký lượt thu, tiếng chuông và tiếng nước, README, thử từ bản clone sạch.
+
+## Sau khi thực thi (19/12)
+
+### Phán quyết trong lúc làm
+
+- Setup: Ruling: work on branch feat/plan1-engine in the main checkout, not a worktree — make-fixtures reads gitignored spike/runs and the app reads gitignored .env, neither exists in a fresh worktree — cost if wrong: none beyond a dirty main checkout if abandoned.
+- Task 2: Ruling: added .gitattributes (* text=auto eol=lf) — silences autocrlf warnings and keeps LF in the repo — cost if wrong: none.
+- Task 10: Ruling: write code now with REQUESTED_METRICS = [...breathingMetrics] (the combination the spike proved works), defer the 60 s chest-only probe until the user sits for Task 13's live take, then switch per the plan's decision rule — batches the two camera sessions into one sitting — cost if wrong: one extra one-line change + rebuild.
+- Task 11: Ruling: pinkNoise returns Float32Array<ArrayBuffer> — TS 7 lib types reject ArrayBufferLike in copyToChannel — cost if wrong: none.
+- Task 13: Ruling: bench light shows the SDK validation hint while opening and preview is 320 px — live check showed the user can't frame without it (stuck on code 7 'chest not visible' for 40 s, three runs) — cost if wrong: none, Plan 2 replaces the bench. Finding: the chest-only vs full-set question is NOT the cause; control run with breathingMetrics also stuck on 7 → framing.
+- Final: Ruling: stopAsync hang without timeout — destroy() waits on it anyway and only a real camera can show it; the 30 s start timeout and 34 s stop already bound camera time from our side — cost if wrong: a stuck teardown blocks the next Record until restart.
+- Final: Ruling: CHEST_BREATHING-only insight suppression beyond one 61 s probe — stays a stated limitation; the 34 s stop remains the primary guard — cost if wrong: none while the 34 s stop holds.
+- Final: Ruling: retryable SDK errors 10/11/14 discard the take — matches spec §7 — cost if wrong: a take lost to a transient error, user re-records.
+- Final: Ruling: reviewer's other declined items (signal tuning, bench visuals, packaging, CloudFront port 80, fixture bodies) stand as they are — owned by spec §5 / Plan 2 / out of scope — cost if wrong: none for this branch.
+- Task 13: Ruling correction: preview frames stay 160 px (SESSION.previewWidth); only the CSS displays them at 320×180.
+- Final: fixed takes with holes or invented wind after a stall — "marks a long stall as gated silence…" and "finish() marks frames never written…" RED→GREEN, suite 83/83 (+ backgroundThrottling false, bench calls recorder.finish on done). Ruling: replaced the old Task 8 test that expected a 1 s stall to be filled with the next value — that expectation was the defect.
+
+### Góp ý nhỏ để lại cho Plan 2
+
+- spec §4 IPC table differs from code (status {phase,errorKind,detail}, bare-number validation/insights, app:has-key) — update spec in Plan 2.
+- previews run 7 s (covers countdown), spec says opening+calibration.
+- insight count is per app run, not per take — Plan 2 take log decides.
+- status messages carry no take id (narrow race; mostly closed by the async start fix).
+- PRESAGE_API_KEY from the environment is inherited by child processes — delete process.env key after load.
+- bench nits — stale phase line, Play during a take, unhandled ctx.resume() rejection, no setPermissionCheckHandler.
+- probe-chest-only runs 60 s past the 34 s guard on purpose — label it in README/post or move under spike/.
