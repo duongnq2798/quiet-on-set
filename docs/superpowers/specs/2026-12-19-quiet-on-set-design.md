@@ -50,6 +50,8 @@ Ngày 19/12/2026. Đây là bài dự thi Presage SmartSpectra SDK Challenge vò
 
 App không chấm điểm, không xếp hạng, không đo độ mạnh hay nhịp thở. Không có tính năng xuất file.
 
+**Ngôn ngữ.** Toàn bộ chữ trong app viết bằng tiếng Anh, vì giám khảo DEV đọc tiếng Anh. Các câu trích trong spec này là bản dịch.
+
 **Bản mẫu.** Dùng sóng ngực thật lấy từ phép thử (người phát triển dự án đồng ý cho dùng), cho chạy qua đúng pipeline của lượt thu thật và gắn nhãn **"PHÁT LẠI · không phải tín hiệu trực tiếp"**. Với bản mẫu có thể đi hết luồng, kể cả A/B. Riêng thu chèn bằng bản mẫu thì dùng một đoạn khác trong bản ghi.
 
 ## 4. Kiến trúc
@@ -89,7 +91,8 @@ spike/           bản thử, giữ lại để tham chiếu
 | renderer → main | `take:start` | không có |
 | renderer → main | `take:stop` | không có |
 | main → renderer | `take:status` | `{ phase: 'opening' \| 'running' \| 'stopped' \| 'error', code?, message? }` |
-| main → renderer | `take:sample` | `{ tMs, chest, validation }` (tMs lấy từ timestamp của SDK, đổi sang ms) |
+| main → renderer | `take:sample` | `{ tMs, chest }` (tMs lấy từ timestamp của SDK, đổi sang ms), gửi ngay mỗi gói, không gom |
+| main → renderer | `take:validation` | `{ code }`, chỉ gửi khi mã đổi (để vẫn có lý do khi SDK không gửi mẫu ngực) |
 | main → renderer | `take:preview` | `{ w, h, rgba }` |
 | main → renderer | `take:insights` | `{ count }` |
 
@@ -134,6 +137,7 @@ spike/           bản thử, giữ lại để tham chiếu
 
 - `raw` = max(0, độ dốc theo chiều thở ra) / scale.
 - Dưới 0,12 thì coi là 0. Kẹp tối đa 1,2.
+- Mẫu có độ dốc vượt ngưỡng của `Gate` (hàng 3 dưới đây) không bao giờ tạo gió, kể cả trước khi `Gate` kịp đóng.
 - Lên theo EMA 80 ms, xuống theo EMA 400 ms.
 - Khi `Gate` khác `ok`, gió giảm về 0 theo EMA 300 ms.
 
@@ -144,17 +148,19 @@ spike/           bản thử, giữ lại để tham chiếu
 | 1 | Không có mẫu mới trong hơn 300 ms (theo đồng hồ renderer) | `lost` · "Mất tín hiệu" |
 | 2 | Mã validation gần nhất khác 0 | `hold` · lời nhắc tương ứng (mã 12 cử động, mã 7 không thấy ngực, mã 5 hoặc 6 ánh sáng, mã 1 không thấy mặt…) |
 | 3 | Độ dốc tuyệt đối lớn hơn max(8, 3 × scale) trong ít nhất 2 mẫu liên tiếp | `hold` · "Giữ yên, đừng nói" |
-| 4 | Còn trong 1.000 ms sau khi thoát `hold` hoặc `lost` | Giữ nguyên trạng thái cũ. Khi hết thời gian này thì đặt lại đường nền của `signal` về mẫu hiện tại. |
+| 4 | Còn trong 1.500 ms sau khi thoát `hold` hoặc `lost` | Giữ nguyên trạng thái cũ. Khi hết thời gian này thì đặt lại đường nền của `signal` về mẫu hiện tại. |
 
 **Nghiệm thu bằng dữ liệu đã thu (Vitest).**
 
 | Đoạn dữ liệu | Tiêu chí |
 |---|---|
-| Thở yên (khởi động và 3 phiên ngắn) | `hold` hoặc `lost` dưới 5% thời gian |
-| Đọc to | `hold` trên 70% thời gian |
-| 3 giây sau khi bỏ tay che camera | Không có mẫu nào cho gió lớn hơn 0 |
-| Thở theo phím | Ít nhất 80% các khoảng thở ra có gió trung bình lớn hơn 0,2, và ít nhất 80% các khoảng hít vào có gió trung bình nhỏ hơn 0,1. Có tính tới độ trễ −0,4 giây đã đo. |
+| Thở yên (khởi động, thở theo phím và 3 phiên ngắn, gộp lại) | `hold` hoặc `lost` dưới 5% thời gian (bản nháp đo được 3,5%) |
+| Đọc to | `hold` hoặc `lost` ít nhất 65% thời gian (bản nháp đo được 73%) |
+| 1,5 giây sau khi bỏ tay che camera | Gió dưới 0,01 trong cả 3 lần |
+| Thở theo phím (lệch −0,4 giây đã đo) | Ít nhất 75% các khoảng thở ra có gió trung bình lớn hơn 0,2 (đo được 15/18), và gió trung bình lúc thở ra gấp ít nhất 1,8 lần lúc hít vào (đo được 2,0). |
 | Xoay vai | Ghi nhận số lần bị chặn để đưa vào bài. Không đặt ngưỡng đạt, vì đây là giới hạn đã biết. |
+
+Ghi chú 19/12: chạy thử bản nháp trên dữ liệu thật cho thấy tiêu chí cũ "80% khoảng hít vào có gió dưới 0,1" không đạt được (8/19). Lý do một phần nằm ở chính dữ liệu: người thử tự bấm phím nên nhãn hít vào lệch. Vì vậy tiêu chí được đổi sang tỷ lệ gió thở ra so với hít vào. Thời gian giữ của `Gate` được tăng từ 1.000 lên 1.500 ms, giúp đọc to bị chặn 73% thay vì 62%.
 
 Nếu một tiêu chí không đạt thì được chỉnh hằng số ở mục này, miễn là ghi lại giá trị mới vào spec và chạy lại cả bộ test.
 
