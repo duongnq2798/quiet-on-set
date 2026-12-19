@@ -1,0 +1,189 @@
+// One take = one SmartSpectra SDK instance. Hard stop 34 s after running (the SDK's
+// auto LLM insight first fired ~41 s into a session in the spike). No electron/SDK imports
+// here so it can be tested with a fake.
+import type { ChestSample, PreviewFrame, TakeErrorKind, TakeStatus } from '../shared/ipc';
+import { previewFrame } from './preview';
+
+export interface SdkLike {
+  on(event: string, cb: (...args: any[]) => void): unknown;
+  useCamera(selection: unknown, opts: { width: number; height: number; fps: number }): unknown;
+  start(): void;
+  stopAsync(): Promise<void>;
+  destroy(): Promise<void>;
+}
+
+export interface SdkFactory {
+  hasCamera(): boolean;
+  camera(): unknown;
+  create(apiKey: string): SdkLike;
+  decode(buf: Uint8Array): ChestSample[];
+}
+
+export interface TakeSink {
+  status(s: TakeStatus): void;
+  sample(s: ChestSample): void;
+  validation(code: number): void;
+  preview(f: PreviewFrame): void;
+  insights(count: number): void;
+}
+
+export const SESSION = {
+  maxRunningMs: 34_000,
+  startTimeoutMs: 30_000,
+  previewRunningMs: 7_000,
+  previewIntervalMs: 100,
+  previewWidth: 160,
+  camera: { width: 1280, height: 720, fps: 30 },
+} as const;
+
+const RUNNING = 3;
+
+export function errorKindFor(code: unknown): TakeErrorKind {
+  switch (Number(code)) {
+    case 2: return 'auth';
+    case 4: return 'credits';
+    case 5:
+    case 6: return 'network';
+    case 7: return 'camera';
+    default: return 'sdk';
+  }
+}
+
+export class TakeSession {
+  private sdk: SdkLike | null = null;
+  private teardown: Promise<void> | null = null;
+  private startTimer: ReturnType<typeof setTimeout> | null = null;
+  private runTimer: ReturnType<typeof setTimeout> | null = null;
+  private runningAt: number | null = null;
+  private lastValidation: number | null = null;
+  private lastPreviewAt = -Infinity;
+  private insightCount = 0;
+
+  constructor(private readonly factory: SdkFactory, private readonly sink: TakeSink, private readonly apiKey: string | null) {}
+
+  get active(): boolean {
+    return this.sdk !== null;
+  }
+
+  get insights(): number {
+    return this.insightCount;
+  }
+
+  start(): boolean {
+    if (this.sdk || this.teardown) return false;
+    if (!this.apiKey) {
+      this.sink.status({ phase: 'error', errorKind: 'no-key' });
+      return false;
+    }
+    if (!this.factory.hasCamera()) {
+      this.sink.status({ phase: 'error', errorKind: 'camera' });
+      return false;
+    }
+    let sdk: SdkLike;
+    try {
+      sdk = this.factory.create(this.apiKey);
+    } catch (e) {
+      const err = e as { code?: unknown; message?: string };
+      this.sink.status({ phase: 'error', errorKind: errorKindFor(err.code), detail: err.message ?? String(e) });
+      return false;
+    }
+    this.sdk = sdk;
+    this.runningAt = null;
+    this.lastValidation = null;
+    this.lastPreviewAt = -Infinity;
+    this.wire(sdk);
+    try {
+      sdk.useCamera(this.factory.camera(), { ...SESSION.camera });
+      sdk.start();
+    } catch (e) {
+      const err = e as { code?: unknown; message?: string };
+      void this.fail(errorKindFor(err.code), err.message ?? String(e));
+      return false;
+    }
+    this.sink.status({ phase: 'opening' });
+    this.startTimer = setTimeout(() => void this.fail('start-timeout'), SESSION.startTimeoutMs);
+    return true;
+  }
+
+  /** Stop the camera now. Safe to call repeatedly and concurrently. */
+  async stop(): Promise<void> {
+    if (!this.sdk) {
+      await this.teardown;
+      return;
+    }
+    await this.tearDown();
+    this.sink.status({ phase: 'stopped' });
+  }
+
+  private wire(sdk: SdkLike): void {
+    const live = () => this.sdk === sdk;
+    sdk.on('processingStatus', (status: number) => {
+      if (!live() || status !== RUNNING || this.runningAt !== null) return;
+      this.runningAt = Date.now();
+      this.clearTimers();
+      this.sink.status({ phase: 'running' });
+      this.runTimer = setTimeout(() => void this.stop(), SESSION.maxRunningMs);
+    });
+    sdk.on('metrics', (buf: Uint8Array) => {
+      if (!live()) return;
+      for (const s of this.factory.decode(buf)) this.sink.sample(s);
+    });
+    sdk.on('validationStatus', (code: number) => {
+      if (!live() || code === this.lastValidation) return;
+      this.lastValidation = code;
+      this.sink.validation(code);
+    });
+    sdk.on('insight', () => {
+      if (!live()) return;
+      this.insightCount++;
+      this.sink.insights(this.insightCount); // the content is never read or forwarded
+    });
+    sdk.on('error', (code: number, message: string) => {
+      if (live()) void this.fail(errorKindFor(code), message);
+    });
+    sdk.on('videoOutput', (buf: Uint8Array, w: number, h: number, stride: number, fmt: number) => {
+      if (!live()) return;
+      const now = Date.now();
+      if (this.runningAt !== null && now - this.runningAt > SESSION.previewRunningMs) return;
+      if (now - this.lastPreviewAt < SESSION.previewIntervalMs) return;
+      this.lastPreviewAt = now;
+      const frame = previewFrame(buf, w, h, stride, fmt, SESSION.previewWidth);
+      if (frame) this.sink.preview(frame);
+    });
+  }
+
+  private async fail(kind: TakeErrorKind, detail?: string): Promise<void> {
+    if (!this.sdk) return;
+    await this.tearDown();
+    this.sink.status(detail === undefined ? { phase: 'error', errorKind: kind } : { phase: 'error', errorKind: kind, detail });
+  }
+
+  private tearDown(): Promise<void> {
+    const sdk = this.sdk;
+    if (!sdk) return this.teardown ?? Promise.resolve();
+    this.sdk = null;
+    this.clearTimers();
+    this.teardown = (async () => {
+      try {
+        await sdk.stopAsync();
+      } catch {
+        // stopping a session that never ran can throw; destroy() below still releases the camera
+      }
+      try {
+        await sdk.destroy();
+      } catch {
+        // nothing left to release
+      }
+    })().finally(() => {
+      this.teardown = null;
+    });
+    return this.teardown;
+  }
+
+  private clearTimers(): void {
+    if (this.startTimer) clearTimeout(this.startTimer);
+    if (this.runTimer) clearTimeout(this.runTimer);
+    this.startTimer = null;
+    this.runTimer = null;
+  }
+}
