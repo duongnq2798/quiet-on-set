@@ -1,0 +1,25 @@
+{
+  "name": "quiet-on-set",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Breathe silently to perform the wind for a 20-second paper-boat scene. Built on the Presage SmartSpectra SDK.",
+  "main": "dist/main.js",
+  "license": "MIT",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "npm run build && electron .",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "fixtures": "node scripts/make-fixtures.mjs"
+  },
+  "dependencies": {
+    "@smartspectra/node-sdk": "3.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "electron": "43.8.1",
+    "esbuild": "0.28.2",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}
