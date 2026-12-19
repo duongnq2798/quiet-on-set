@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiet on Set · the Foley desk</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="desk.css">
+</head>
+<body data-state="consent">
+<div class="app">
+
+  <!-- ===== Top bar: slate, the light, the camera ===== -->
+  <header class="bar">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 28 28" aria-hidden="true">
+        <path d="M4 17h20l-3.5 5h-13z" fill="#e9edf3"/>
+        <path d="M9 17l5-9 5 9z" fill="#a3aec0"/>
+        <path d="M14 8V3.5" stroke="#e9edf3" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M14.6 4h6l-6 3z" fill="#5ab9fc"/>
+      </svg>
+      <span class="wordmark">Quiet on Set</span>
+      <span class="slate mono"><span class="slate-long">Sc 1 · Paper boat leaves the harbour</span><span class="slate-short">Sc 1 · Paper boat</span></span>
+    </div>
+
+    <div class="light" id="light" data-lit="false">
+      <span class="lens" aria-hidden="true"><span class="lens-text">Quiet on set</span></span>
+      <span class="light-reason mono" id="lightReason" role="status" aria-live="polite">Light off</span>
+    </div>
+
+    <div class="cam" id="cam" data-on="false" role="status" aria-live="polite">
+      <svg class="cam-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="2.5" y="6.5" width="13" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M15.5 10.5l5-3v9l-5-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+        <path class="cam-slash" d="M3 4l17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      <span class="cam-text"><b id="camText">Camera off</b><span class="mono" id="camSub">turns on with Record</span></span>
+    </div>
+  </header>
+
+  <!-- ===== Notes column (the cue sheet's notes) ===== -->
+  <aside class="notes" aria-label="Notes">
+
+    <section class="note" data-for="consent">
+      <p class="eyebrow mono">Before the first take</p>
+      <h1 class="note-title">Your breath makes the wind</h1>
+      <p class="lead">SmartSpectra reads your chest through the webcam, only while a take records.</p>
+      <dl class="terms">
+        <div><dt class="mono">Camera</dt><dd>Turns on only when you press Record, for about 30–40 seconds, then turns itself off. Stop and Esc turn it off at once.</dd></div>
+        <div><dt class="mono">Video</dt><dd>SmartSpectra processes it on this computer. The app records no video, no audio, and does not use the microphone.</dd></div>
+        <div><dt class="mono">Kept</dt><dd>Only the wind envelope, a list of numbers, in memory. You can delete any take; closing the app deletes them all.</dd></div>
+        <div><dt class="mono">Network</dt><dd>While recording, the SDK connects to Presage's server to check the API key. Telemetry is off. Each take stops before 35 seconds to avoid the SDK's LLM insight feature; in our tests short takes sent none, and the take log shows the count if one arrives.</dd></div>
+        <div><dt class="mono">Health</dt><dd>Not a medical device. The app does not measure or judge health.</dd></div>
+      </dl>
+      <div class="actions">
+        <button class="btn primary" type="button" id="allowBtn">Allow camera for takes</button>
+        <button class="btn" type="button" id="sampleBtn">No, play the sample</button>
+      </div>
+    </section>
+
+    <section class="note" data-for="framing">
+      <p class="eyebrow mono">Take 3 · step 1 of 4</p>
+      <h1 class="note-title">Opening camera…</h1>
+      <div class="preview">
+        <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Mirrored camera preview: head and shoulders in frame, chest below the bottom edge">
+          <defs>
+            <linearGradient id="pvBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2536"/><stop offset="1" stop-color="#10151f"/></linearGradient>
+            <radialGradient id="pvLamp" cx=".78" cy=".2" r=".6"><stop offset="0" stop-color="#2c3850" stop-opacity=".9"/><stop offset="1" stop-color="#2c3850" stop-opacity="0"/></radialGradient>
+          </defs>
+          <rect width="320" height="200" fill="url(#pvBg)"/>
+          <rect width="320" height="200" fill="url(#pvLamp)"/>
+          <!-- room behind: a shelf and a door edge -->
+          <path d="M0 64h86M0 70h86" stroke="#2a3346" stroke-width="2"/>
+          <rect x="16" y="44" width="12" height="20" rx="1.5" fill="#263045"/>
+          <rect x="32" y="50" width="22" height="14" rx="1.5" fill="#222b3e"/>
+          <path d="M262 0v200" stroke="#232c3e" stroke-width="10"/>
+          <g transform="translate(320 0) scale(-1 1)">
+            <!-- mirrored sitter -->
+            <path d="M58 200c4-30 26-48 62-56 10-2 18-6 22-14h36c4 8 12 12 22 14 36 8 58 26 62 56z" fill="#46536d"/>
+            <path d="M142 116h36v22c-6 6-30 6-36 0z" fill="#3d4960"/>
+            <ellipse cx="160" cy="86" rx="33" ry="40" fill="#4f5d79"/>
+            <path d="M127 80c2-28 18-40 34-40 20 0 32 14 33 36-8-12-20-18-34-18-14 0-26 8-33 22z" fill="#2f394d"/>
+            <path d="M193 86c0 22-14 40-33 40" stroke="#6a7a98" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </g>
+          <!-- face found: corner brackets -->
+          <g stroke="#5ab9fc" stroke-width="2.4" fill="none" stroke-linecap="round">
+            <path d="M118 52v-10h12M202 52v-10h-12M118 120v10h12M202 120v10h-12"/>
+          </g>
+          <!-- chest region wanted: dashed, runs off the bottom -->
+          <rect x="92" y="156" width="136" height="80" rx="6" fill="#e9edf3" fill-opacity=".06" stroke="#e9edf3" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="6 5"/>
+        </svg>
+        <span class="pv-tag mono pv-live"><i aria-hidden="true"></i>Mirrored preview</span>
+        <span class="pv-tag mono pv-face">Face</span>
+        <span class="pv-tag mono pv-chest">Chest ↓</span>
+      </div>
+      <div class="sdk-hint">
+        <p class="hint-label mono">SmartSpectra says</p>
+        <p class="hint mono">Show more of your chest</p>
+        <p class="hint-help">Sit back, or tilt the screen down, until your chest is in the frame. The preview stays on this computer.</p>
+      </div>
+      <ol class="steps">
+        <li class="now"><span class="step-n mono">1</span><span class="step-name">Framing</span><span class="step-d mono">face + chest in view</span></li>
+        <li><span class="step-n mono">2</span><span class="step-name">Calibrate</span><span class="step-d mono">4 s · in, then out</span></li>
+        <li><span class="step-n mono">3</span><span class="step-name">Countdown</span><span class="step-d mono">3 s</span></li>
+        <li><span class="step-n mono">4</span><span class="step-name">Scene</span><span class="step-d mono">20 s</span></li>
+      </ol>
+    </section>
+
+    <section class="note" data-for="take">
+      <p class="eyebrow mono">Take 3 · recording</p>
+      <h1 class="note-title" id="takeTitle">The light is on, the wind fades</h1>
+      <ol class="steps steps-done">
+        <li class="done"><span class="step-n mono" aria-hidden="true">✓</span><span class="step-name">Framing</span></li>
+        <li class="done"><span class="step-n mono" aria-hidden="true">✓</span><span class="step-name">Calibrate</span></li>
+        <li class="done"><span class="step-n mono" aria-hidden="true">✓</span><span class="step-name">Countdown</span></li>
+        <li class="now"><span class="step-n mono">4</span><span class="step-name">Scene <span class="mono" id="takeSceneT">12.5</span> / 20 s</span></li>
+      </ol>
+      <div class="signal">
+        <div class="signal-head"><span>Chest trace</span><span class="mono">SmartSpectra · ~30 a second</span></div>
+        <svg class="trace" id="trace" viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label="Chest trace for the last 8 seconds; lit stretches in red"></svg>
+        <div class="trace-axis mono" aria-hidden="true"><span id="traceFrom">4.5 s</span><span id="traceTo">12.5 s</span></div>
+      </div>
+      <div class="meter-block">
+        <div class="signal-head"><span>Wind</span><span class="mono" id="meterVal">0.00</span></div>
+        <div class="meter" id="meter" aria-hidden="true"></div>
+        <p class="meter-note mono" id="meterNote">Gate closed · reopens 1.5 s after the problem clears</p>
+      </div>
+      <div class="reason-card" id="reasonCard">
+        <p class="reason-top mono">Quiet on set</p>
+        <p class="reason-sdk mono" id="reasonText">Too much movement</p>
+        <p class="reason-help">This stretch turns red on the lane. The scene keeps playing. Light on for <span class="mono" id="litShare">28%</span> of the take so far.</p>
+      </div>
+    </section>
+
+    <section class="note" data-for="edit">
+      <p class="eyebrow mono">Take log · in memory</p>
+      <h1 class="note-title">Two takes on the sheet</h1>
+      <table class="log" aria-label="Take log">
+        <thead><tr><th scope="col">Take</th><th scope="col">Light on</th><th scope="col">Peak</th><th scope="col">Insights</th></tr></thead>
+        <tbody id="logBody"></tbody>
+      </table>
+      <div class="log-notes" id="logNotes"></div>
+      <div class="punch">
+        <div class="punch-text">
+          <p class="punch-title">Punch-in · Sail fills</p>
+          <p class="punch-d mono" id="punchD">4.0–8.0 s · Take 2</p>
+        </div>
+        <button class="btn small" type="button" id="punchBtn">Punch in <kbd>P</kbd></button>
+      </div>
+      <div class="keep">
+        <button class="btn primary wide" type="button" id="keepBtn">Keep Take 2</button>
+        <p class="keep-note">The final cut plays the kept take with the buoy bell and water sounds.</p>
+        <div class="keep-row">
+          <button class="btn" type="button" id="delBtn">Delete Take 2</button>
+          <button class="btn ghost" type="button" id="delAllBtn">Delete all</button>
+        </div>
+      </div>
+    </section>
+
+    <p class="privacy mono">In memory only · no video · no audio · no microphone</p>
+  </aside>
+
+  <!-- ===== Picture side: monitor over the cue sheet ===== -->
+  <main class="picture">
+    <figure class="monitor" aria-label="Picture monitor">
+      <div class="screen">
+        <svg id="scene" viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="sceneTitle">
+          <title id="sceneTitle">The scene: a paper boat at a harbour dock, a buoy and a lighthouse at the harbour mouth</title>
+          <defs>
+            <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="234">
+              <stop offset="0" stop-color="#a7c9e6"/><stop offset=".55" stop-color="#c9dff0"/><stop offset="1" stop-color="#e4eef7"/>
+            </linearGradient>
+            <linearGradient id="sea" gradientUnits="userSpaceOnUse" x1="0" y1="232" x2="0" y2="420">
+              <stop offset="0" stop-color="#4f88c1"/><stop offset=".3" stop-color="#2f66a2"/><stop offset="1" stop-color="#173e77"/>
+            </linearGradient>
+            <linearGradient id="sailShade" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d3dce8"/>
+            </linearGradient>
+            <linearGradient id="deckTop" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#7e8faa"/><stop offset="1" stop-color="#97a7c0"/>
+            </linearGradient>
+            <clipPath id="seaClip"><rect x="0" y="233" width="1000" height="187"/></clipPath>
+          </defs>
+
+          <!-- sky -->
+          <rect width="1000" height="234" fill="url(#sky)"/>
+          <circle cx="736" cy="108" r="66" fill="#eef5fb" opacity=".5"/>
+          <circle cx="736" cy="108" r="42" fill="#f7fafd"/>
+          <g fill="#ecf3f9">
+            <path d="M150 86h178a10 10 0 0 1 0 20H150a10 10 0 0 1 0-20z"/>
+            <path d="M206 70h84a10 10 0 0 1 0 20h-84a10 10 0 0 1 0-20z"/>
+            <path d="M560 54h120a8 8 0 0 1 0 16H560a8 8 0 0 1 0-16z" opacity=".85"/>
+            <path d="M846 130h110a7 7 0 0 1 0 14H846a7 7 0 0 1 0-14z" opacity=".8"/>
+          </g>
+          <g stroke="#2a4670" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M578 164q6-7 12 0q6-7 12 0"/>
+            <path d="M610 150q4.5-5 9 0q4.5-5 9 0"/>
+          </g>
+
+          <!-- far shores -->
+          <path d="M0 212C70 198 150 194 236 202S372 216 452 224L470 234H0z" fill="#a1bcd8"/>
+          <path d="M0 222C60 214 120 212 190 218S300 228 340 234H0z" fill="#8fafd0"/>
+          <path d="M548 234C612 214 690 196 770 186S900 158 1000 150V234z" fill="#7d9fc4"/>
+          <!-- town on the headland -->
+          <g>
+            <rect x="828" y="170" width="16" height="12" fill="#eef3f8"/><path d="M826 171l10-8 10 8z" fill="#35588a"/>
+            <rect x="850" y="164" width="13" height="14" fill="#dfe8f1"/><path d="M848 165l8.5-7 8.5 7z" fill="#2d4d7b"/>
+            <rect x="869" y="166" width="18" height="11" fill="#eef3f8"/><path d="M867 167l11-7 11 7z" fill="#35588a"/>
+            <rect x="893" y="158" width="12" height="15" fill="#dfe8f1"/><path d="M891 159l8-8 8 8z" fill="#2d4d7b"/>
+            <rect x="911" y="160" width="17" height="12" fill="#eef3f8"/><path d="M909 161l10.5-7 10.5 7z" fill="#35588a"/>
+            <rect x="934" y="152" width="9" height="20" fill="#dfe8f1"/><path d="M933 153l5.5-13 5.5 13z" fill="#2d4d7b"/>
+            <g fill="#3b5d8c"><rect x="833" y="175" width="3" height="3"/><rect x="855" y="169" width="3" height="3"/><rect x="876" y="170" width="3" height="3"/><rect x="897" y="163" width="3" height="3"/><rect x="917" y="165" width="3" height="3"/></g>
+          </g>
+
+          <!-- breakwater and light -->
+          <path d="M744 228L1000 220V240H740z" fill="#6c8db2"/>
+          <path d="M744 228L1000 220V223L746 231z" fill="#a8c0da"/>
+          <g>
+            <path d="M761 230l3-46h12l3 46z" fill="#f4f7fb"/>
+            <path d="M770 230v-46h6l3 46z" fill="#d8e2ed"/>
+            <path d="M762.2 212l.8-12h14l.8 12z" fill="#1d3c66"/>
+            <rect x="759" y="180" width="22" height="4" rx="1" fill="#1d3c66"/>
+            <rect x="764" y="168" width="12" height="12" fill="#e6f1fa" stroke="#1d3c66" stroke-width="2"/>
+            <path d="M762 168h16l-8-9z" fill="#1d3c66"/>
+          </g>
+
+          <!-- sea -->
+          <rect y="232" width="1000" height="188" fill="url(#sea)"/>
+          <rect y="231.5" width="1000" height="2" fill="#eaf2f9" opacity=".7"/>
+          <g id="glitter" fill="#eef6fc"></g>
+          <g id="ripples" stroke="#79a6d6" stroke-linecap="round" fill="none"></g>
+          <path d="M740 240H1000V246H742z" fill="#24578f" opacity=".55"/>
+
+          <!-- wind streaks on the water -->
+          <g id="streaks" stroke="#d4efff" stroke-linecap="round" fill="none"></g>
+
+          <!-- buoy with its bell -->
+          <g id="buoy" transform="translate(652 342) scale(1.3)">
+            <ellipse cx="0" cy="12" rx="22" ry="4" fill="#173f74" opacity=".5"/>
+            <path d="M-16 4c0-10 32-10 32 0l-3 8h-26z" fill="#1d3c66"/>
+            <path d="M-16 4c0-8 32-8 32 0" fill="#f1f5f9"/>
+            <path d="M-11 -2l11-30 11 30" fill="none" stroke="#1d3c66" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M-6 -16h12" stroke="#1d3c66" stroke-width="2"/>
+            <path d="M-5 -10c0-7 2-10 5-10s5 3 5 10z" fill="#c4d1df"/>
+            <circle cx="0" cy="-33" r="2.6" fill="#1d3c66"/>
+          </g>
+          <g id="bellRings" fill="none" stroke="#f1f6fb" stroke-linecap="round"></g>
+
+          <!-- boat: reflection, wake, the boat itself -->
+          <g id="boatReflect" clip-path="url(#seaClip)" opacity=".26"><use href="#boatArt" id="boatReflectUse"/></g>
+          <g id="boat">
+            <g id="wake" stroke="#e7f3fc" stroke-linecap="round" fill="none"></g>
+            <g id="boatArt">
+              <!-- mast and pennant -->
+              <path d="M0 -58V-114" stroke="#2c3f5e" stroke-width="2.6" stroke-linecap="round"/>
+              <path id="pennant" d="M0 -114L0 -106L4 -100Z" fill="#5ab9fc"/>
+              <!-- sail: its belly follows the wind -->
+              <path id="sail" d="M0 -108C5 -100 8 -80 7 -66Q3 -64 0 -64Z" fill="url(#sailShade)"/>
+              <path id="sailSeam" d="M0 -108Q4 -88 7 -66" stroke="#b9c6d6" stroke-width="1" fill="none"/>
+              <!-- hull: folded paper -->
+              <path d="M-58 -22L58 -22L42 0L-42 0Z" fill="#eef2f7"/>
+              <path d="M0 -22L58 -22L42 0L0 0Z" fill="#d3dce8"/>
+              <path d="M-42 0L42 0L44 -4H-44Z" fill="#b4c2d4"/>
+              <path d="M-58 -22L-30 -22L-42 -14Z" fill="#dfe6ef"/>
+              <path d="M58 -22L30 -22L42 -14Z" fill="#bccadb"/>
+              <!-- the paper peak -->
+              <path d="M-30 -22L0 -60L0 -22Z" fill="#fbfcfe"/>
+              <path d="M30 -22L0 -60L0 -22Z" fill="#dfe6ef"/>
+              <path d="M0 -60V-22" stroke="#b4c2d4" stroke-width="1"/>
+            </g>
+          </g>
+
+          <!-- dock in the foreground -->
+          <g id="dock">
+            <rect x="0" y="318" width="318" height="22" fill="#10305d" opacity=".55"/>
+            <g fill="#2a3a5a">
+              <rect x="22" y="316" width="14" height="34"/><rect x="92" y="316" width="14" height="34"/><rect x="162" y="316" width="14" height="34"/><rect x="232" y="316" width="14" height="34"/><rect x="292" y="316" width="14" height="30"/>
+            </g>
+            <g fill="#2a3a5a" opacity=".35">
+              <rect x="22" y="350" width="14" height="26"/><rect x="92" y="350" width="14" height="26"/><rect x="162" y="350" width="14" height="26"/><rect x="232" y="350" width="14" height="26"/><rect x="292" y="346" width="14" height="22"/>
+            </g>
+            <g fill="#b3cbe5" opacity=".7">
+              <ellipse cx="29" cy="350" rx="12" ry="2.4"/><ellipse cx="99" cy="350" rx="12" ry="2.4"/><ellipse cx="169" cy="350" rx="12" ry="2.4"/><ellipse cx="239" cy="350" rx="12" ry="2.4"/><ellipse cx="299" cy="346" rx="12" ry="2.4"/>
+            </g>
+            <path d="M0 296H300L314 306H0z" fill="url(#deckTop)"/>
+            <path d="M0 306H314V318H0z" fill="#4a5a79"/>
+            <g stroke="#6d7d99" stroke-width="1.2">
+              <path d="M40 296.5l2 9.5M86 296.5l2 9.5M132 296.5l2 9.5M178 296.5l2 9.5M224 296.5l2 9.5M270 296.5l2 9.5"/>
+            </g>
+            <path d="M0 318H314" stroke="#33415e" stroke-width="2"/>
+            <!-- lamp post -->
+            <rect x="54" y="206" width="5" height="92" fill="#22304d"/>
+            <path d="M49 206h15l-3-14h-9z" fill="#22304d"/>
+            <rect x="52" y="194" width="9" height="10" fill="#f2f7fc"/>
+            <path d="M51 192h11l-5.5-6z" fill="#22304d"/>
+            <!-- bollard and rope -->
+            <path d="M262 296v-12h14v12z" fill="#22304d"/>
+            <ellipse cx="269" cy="284" rx="9" ry="3" fill="#33456a"/>
+            <g fill="none" stroke="#e4eaf2" stroke-width="2">
+              <ellipse cx="206" cy="299" rx="17" ry="3.4"/>
+              <ellipse cx="206" cy="297" rx="12" ry="2.4"/>
+              <path d="M222 298c14 0 30-4 40-10"/>
+            </g>
+          </g>
+        </svg>
+
+        <!-- burn-ins -->
+        <div class="burn burn-tl">
+          <span class="burn-tag mono" id="monTag">No wind</span>
+        </div>
+        <div class="burn burn-tr mono" id="timecode">00.00 s · fr 000</div>
+        <div class="mon-line" id="monLine">
+          <p class="mon-head">This scene has no wind yet</p>
+          <p class="mon-sub">Breathe out, silently, to make it.</p>
+        </div>
+        <div class="standby" id="standby">
+          <p class="mono">Standby</p>
+          <p>The scene starts after framing, calibration and a 3 s countdown.</p>
+        </div>
+        <div class="burn burn-bl">
+          <span class="wind-chip"><span class="wc-label">Wind</span><span class="wc-bar" aria-hidden="true"><i id="windBar"></i></span><span class="mono" id="windVal">0.00</span></span>
+        </div>
+        <div class="burn burn-br" id="fadeChip"><span class="fade-chip mono">Light on · wind fading</span></div>
+      </div>
+    </figure>
+
+    <section class="desk" aria-label="Cue sheet">
+      <div class="sheet" id="sheet"></div>
+      <div class="transport">
+        <div class="tp-left">
+          <button class="btn stop" type="button" id="stopBtn"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="1.5" fill="currentColor"/></svg><span id="stopLabel">Stop take</span> <kbd>Esc</kbd></button>
+          <button class="btn" type="button" id="playBtn"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="playIcon" d="M4.5 3v10l8.5-5z" fill="currentColor"/></svg><span id="playLabel">Play</span> <kbd>Space</kbd></button>
+          <button class="btn primary" type="button" id="recBtn"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg>Record a take <kbd>R</kbd></button>
+          <button class="btn" type="button" id="sampleBtn2"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3v10l8.5-5z" fill="currentColor"/></svg>Play the sample take</button>
+        </div>
+        <div class="counter" aria-label="Scene time">
+          <span class="counter-label">Scene time</span>
+          <span class="counter-val mono"><span id="counter">00.00</span><span class="counter-of"> / 20.00 s</span></span>
+        </div>
+        <div class="ab">
+          <div class="ab-keys" role="radiogroup" aria-labelledby="abLabel" id="abGroup">
+            <button class="key" type="button" role="radio" aria-checked="false" data-take="0" id="keyA"><span class="key-led" aria-hidden="true"></span><span class="key-l">A</span><span class="key-t mono">Take 1</span></button>
+            <button class="key" type="button" role="radio" aria-checked="true" data-take="1" id="keyB"><span class="key-led" aria-hidden="true"></span><span class="key-l">B</span><span class="key-t mono">Take 2</span></button>
+          </div>
+          <p class="ab-label" id="abLabel"><span class="ab-name">A/B at the playhead</span><span class="ab-why mono" id="abWhy">keys A and B</span></p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast mono" id="toast" role="status" aria-live="polite"></div>
+<script src="desk.js"></script>
+</body>
+</html>

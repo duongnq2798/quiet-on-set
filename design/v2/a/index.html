@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiet on Set · concept A, the stage</title>
+<meta name="description" content="Quiet on Set: breathe out silently and the wind takes a paper boat out of the harbour. App screen concept A.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Martian+Mono:wght@400;500&family=Sora:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app" id="app">
+  <header class="rig">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M5 25h30l-6 7H11z" fill="#efe9de"/>
+        <path d="M20 25V6" stroke="#a99f8e" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M20.5 7c7 3 10 9 10 15H20.5z" fill="#cfc6b6"/>
+      </svg>
+      <div class="brand-text">
+        <h1>Quiet on Set</h1>
+        <p class="mono">Foley · paper boat · 20.0 s</p>
+      </div>
+    </div>
+
+    <div class="light" id="light" role="status" aria-live="polite">
+      <span class="rod rod-l" aria-hidden="true"></span><span class="rod rod-r" aria-hidden="true"></span>
+      <div class="glass">
+        <span class="light-title">Quiet on set</span>
+        <span class="light-reason" id="lightReason">Light off</span>
+      </div>
+    </div>
+
+    <div class="cam" id="cam" role="status" aria-live="polite">
+      <span class="cam-dot" aria-hidden="true"></span>
+      <span class="cam-text"><b id="camText">Camera off</b><span class="mono" id="camSub">On only while you record</span></span>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="monitor" id="monitor" aria-label="Scene monitor">
+      <div class="scene-wrap" id="sceneWrap"></div>
+      <div class="framelines" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="spill" aria-hidden="true"></div>
+
+      <div class="hud hud-tl"><span class="hud-title">Paper boat leaves the harbour</span><span class="mono">20.0 s · 30 fps</span></div>
+      <div class="hud hud-tr timecode" aria-label="Scene time"><span id="tc" class="mono">00.00</span><span class="mono tc-total">/ 20.00 s</span></div>
+      <div class="hud hud-bl meter" id="meter">
+        <span class="meter-label">Wind</span>
+        <span class="meter-bar" aria-hidden="true"><i id="meterFill"></i></span>
+        <span class="mono meter-val" id="meterVal">0.00</span>
+      </div>
+      <div class="hud hud-br tag" id="tag"></div>
+
+      <div class="overlay" id="overlay"></div>
+    </section>
+
+    <section class="deck" id="deck" aria-label="Cues and takes"></section>
+  </main>
+</div>
+
+<script src="data.js"></script>
+<script src="scene.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

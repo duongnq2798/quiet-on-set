@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiet on Set: your breath makes the wind</title>
+<meta name="description" content="A paper boat leaves the harbour on the wind you breathe, read through the webcam by SmartSpectra; the camera is on only during a take.">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=chillax@500,600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body data-state="consent">
+<div class="app">
+
+  <!-- The window column: the person in front of the camera -->
+  <aside class="win" aria-label="Your side of the camera">
+    <header class="brand">
+      <h1 class="wordmark">Quiet on Set</h1>
+      <p class="brand-line">Your breath makes the wind.</p>
+    </header>
+
+    <section class="cam" id="cam" aria-labelledby="cam-title">
+      <div class="cam-head" role="status" aria-live="polite">
+        <svg class="glyph glyph-off" viewBox="0 0 48 40" aria-hidden="true" focusable="false">
+          <rect class="g-frame" x="8" y="2" width="32" height="32" rx="5"/>
+          <rect class="g-panel" x="11.5" y="5.5" width="12" height="25" rx="2"/>
+          <rect class="g-panel" x="24.5" y="5.5" width="12" height="25" rx="2"/>
+          <path class="g-slat" d="M14.5,11 H20.5 M14.5,15.5 H20.5 M14.5,20 H20.5 M14.5,24.5 H20.5 M27.5,11 H33.5 M27.5,15.5 H33.5 M27.5,20 H33.5 M27.5,24.5 H33.5"/>
+          <rect class="g-sill" x="4" y="35" width="40" height="3.5" rx="1.75"/>
+          <path class="g-slash" d="M5,4 L43,33"/>
+        </svg>
+        <svg class="glyph glyph-on" viewBox="0 0 48 40" aria-hidden="true" focusable="false">
+          <path class="g-panel" d="M1.5,3 L9,6 L9,30 L1.5,33 Z"/>
+          <path class="g-panel" d="M46.5,3 L39,6 L39,30 L46.5,33 Z"/>
+          <rect class="g-pane" x="12" y="2" width="24" height="32" rx="5"/>
+          <circle class="g-lens" cx="24" cy="18" r="6"/>
+          <circle class="g-pane" cx="22" cy="16" r="1.6"/>
+          <rect class="g-sill" x="4" y="35" width="40" height="3.5" rx="1.75"/>
+        </svg>
+        <div class="cam-words">
+          <h2 class="cam-title" id="cam-title">
+            <span class="only" data-for="consent edit">Camera off</span>
+            <span class="only" data-for="framing take">Camera on</span>
+          </h2>
+          <p class="cam-line only" data-for="consent">Nothing is reading you.</p>
+          <p class="cam-line only" data-for="framing">Opening camera…</p>
+          <p class="cam-line only" data-for="take">Reading your chest.</p>
+          <p class="cam-line only" data-for="edit">Off since Take 2 ended.</p>
+        </div>
+      </div>
+
+      <figure class="preview only" data-for="framing take">
+        <svg class="pv only" data-for="framing" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+          <rect class="pv-bg" width="320" height="180"/>
+          <rect class="pv-wall" x="0" y="0" width="320" height="64"/>
+          <path class="pv-body" d="M74,180 C80,150 112,136 160,136 C208,136 240,150 246,180 Z"/>
+          <circle class="pv-body" cx="160" cy="98" r="34"/>
+          <ellipse class="pv-guide" cx="160" cy="62" rx="26" ry="32"/>
+          <rect class="pv-guide" x="104" y="108" width="112" height="92" rx="10"/>
+        </svg>
+        <svg class="pv only" data-for="take" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+          <rect class="pv-bg" width="320" height="180"/>
+          <rect class="pv-wall" x="0" y="0" width="320" height="64"/>
+          <path class="pv-body" d="M86,180 C88,128 118,108 160,108 C202,108 232,128 234,180 Z"/>
+          <circle class="pv-body" cx="160" cy="70" r="25"/>
+          <rect class="pv-read" x="112" y="118" width="96" height="54" rx="8"/>
+        </svg>
+        <figcaption class="only" data-for="framing">Mirrored preview, never recorded</figcaption>
+        <figcaption class="only" data-for="take">Mirrored preview, never recorded. The box is the chest region the SDK reads.</figcaption>
+      </figure>
+
+      <p class="sdk only" data-for="framing"><span class="sdk-from">SmartSpectra says</span> <span class="sdk-text">Show more of your chest</span></p>
+
+      <figure class="trace only" data-for="take">
+        <svg id="trace" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path id="trace-line" class="trace-line" d=""/></svg>
+        <figcaption>Chest trace from SmartSpectra, <span class="mono">30</span> a second. Only this is used.</figcaption>
+      </figure>
+
+      <div class="cam-actions only" data-for="framing take">
+        <button type="button" class="btn btn-stop" id="stop">Stop and turn off <kbd>Esc</kbd></button>
+        <p class="cam-note">Turns itself off <span class="mono">34</span>&nbsp;s after the SDK starts.</p>
+      </div>
+      <div class="cam-actions only" data-for="edit">
+        <button type="button" class="btn" id="record-again">Record a take <kbd>R</kbd></button>
+      </div>
+    </section>
+
+    <!-- consent: the first thing, readable -->
+    <section class="consent only" data-for="consent" aria-labelledby="consent-title">
+      <h2 class="side-title" id="consent-title">Before the camera opens</h2>
+      <ul class="terms">
+        <li><b>On only while you record.</b> Record turns it on for about 30 to 40 seconds, then it turns itself off. Stop or Esc turns it off at once.</li>
+        <li><b>Your video stays here.</b> SmartSpectra processes it on this computer. Nothing is recorded: no video, no audio, no microphone.</li>
+        <li><b>Only the wind is kept,</b> as numbers in memory. Delete any take; closing the app deletes them all.</li>
+        <li><b>One network check.</b> While recording, the SDK checks the API key with Presage’s server; telemetry is off. Takes stop before 35&nbsp;s to avoid the SDK’s LLM insights; none arrived in our tests, and the take log counts any that do.</li>
+        <li><b>Not a medical device.</b> Nothing here measures or judges health.</li>
+      </ul>
+      <div class="consent-actions">
+        <button type="button" class="btn btn-primary btn-lg" id="allow">Allow camera for takes</button>
+        <button type="button" class="btn btn-lg" id="sample">No, play the sample</button>
+        <p class="fine">A real recording, labelled <span class="tag-playback">PLAYBACK · not a live signal</span></p>
+      </div>
+    </section>
+
+    <!-- framing: nothing kept yet -->
+    <section class="kept only" data-for="framing" aria-labelledby="kept-f">
+      <h2 class="side-title" id="kept-f">What is kept</h2>
+      <p class="kept-empty">Nothing yet. After calibration and the count-in, only the wind is kept: <span class="mono">600</span> numbers.</p>
+    </section>
+
+    <!-- take: kept so far -->
+    <section class="kept only" data-for="take" aria-labelledby="kept-t">
+      <h2 class="side-title" id="kept-t">Kept so far</h2>
+      <dl class="facts">
+        <div><dt>Wind numbers</dt><dd><span class="mono" id="k-count">375</span> of <span class="mono">600</span></dd></div>
+        <div><dt>Light on</dt><dd><span class="mono" id="k-lit">28%</span> so far</dd></div>
+        <div><dt>Video and audio</dt><dd>None recorded</dd></div>
+        <div><dt>LLM insights</dt><dd><span class="mono">0</span> arrived</dd></div>
+      </dl>
+    </section>
+
+    <!-- edit: the take for what it literally is -->
+    <section class="kept kept-edit only" data-for="edit" aria-labelledby="kept-e">
+      <h2 class="side-title" id="kept-e">What is kept</h2>
+      <figure class="numbers">
+        <div class="nums mono" id="nums" aria-hidden="true"></div>
+        <figcaption id="nums-cap">Take 2, all of it: <span class="mono">600</span> wind values and the <span class="mono">1.0</span>&nbsp;s the light was on. In memory only.</figcaption>
+      </figure>
+      <table class="log" aria-label="Take log">
+        <thead><tr><th scope="col">Take</th><th scope="col">Calibration</th><th scope="col" class="r">Light on</th><th scope="col" class="r">Insights</th></tr></thead>
+        <tbody id="log-body"></tbody>
+      </table>
+      <div class="delete-all" id="delete-all-wrap">
+        <button type="button" class="btn btn-quiet" id="delete-all">Delete all takes</button>
+        <p class="cam-note">Closing the app deletes them too.</p>
+      </div>
+    </section>
+  </aside>
+
+  <!-- The set: the scene, the light, the cue sheet -->
+  <main class="set" aria-labelledby="scene-title">
+    <header class="set-head">
+      <div class="set-titles">
+        <h2 id="scene-title">A paper boat leaves the harbour</h2>
+        <p class="set-sub">Scene of <span class="mono">20.0</span>&nbsp;s with three cues</p>
+      </div>
+      <div class="wind-meter" id="wind-meter">
+        <span class="wm-label" id="wm-label">Wind</span>
+        <span class="wm-bar" aria-hidden="true"><span class="wm-fill" id="wm-fill"></span></span>
+        <span class="mono wm-val" id="wm-val" role="meter" aria-labelledby="wm-label" aria-valuemin="0" aria-valuemax="1.2" aria-valuenow="0">0.00</span>
+      </div>
+      <div class="light" id="light" data-lit="false" role="status" aria-live="polite">
+        <span class="light-sign">QUIET ON SET</span>
+        <span class="light-why" id="light-why">Light off</span>
+      </div>
+    </header>
+
+    <div class="scene" id="scene">
+      <svg class="scene-svg" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="scene-title scene-desc" focusable="false">
+  <desc id="scene-desc">Cut-paper harbour: a paper boat by the pier, a buoy with a bell, houses and a lighthouse on the headlands. The sail fills and streaks run on the water only when the take has wind.</desc>
+  <defs><linearGradient id="sky-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="st-sky"/><stop offset="0.55" class="st-sky-low"/></linearGradient></defs>
+  <rect fill="url(#sky-g)" width="1000" height="560"/>
+  <path class="s-sun s-shadow-s" d="M842.8,138 L841,142.1 L841.3,146.3 L840.8,150.1 L839,154.4 L839,157.8 L836.8,161.3 L834.2,164.6 L832.6,168.3 L828.8,171.2 L827.5,174.8 L823.8,177 L820.8,179.3 L816.7,183.2 L813.6,183.8 L809.9,186.4 L805.9,186.9 L802.3,189.3 L798,189.3 L794.1,190.2 L790,191.1 L785.8,190.7 L782,188.8 L777.9,187.5 L773.7,187 L770.1,185.1 L766.5,183.6 L763.3,182.4 L759,180.9 L756.2,178.3 L753.4,174.9 L750.7,172.5 L748.6,168.6 L745.3,165 L743.1,161.3 L741.9,157.6 L739.5,154 L739.1,150.2 L738.7,146.3 L739.1,142 L737.4,138 L738.6,134 L738.8,129.9 L738.9,125.9 L740.4,121.9 L741.8,117.8 L743.6,114.3 L746.3,111.1 L747.3,107 L750.9,104.7 L753.4,101 L756.4,98 L760,96.4 L763,93.7 L766.4,92.5 L770.5,89.1 L774.3,89.2 L777.8,86.6 L781.9,87.1 L785.9,87 L790,85.1 L794.1,85.5 L798.3,87.7 L802.1,87.5 L806.4,87.9 L809.5,90.9 L813.8,90.8 L817.4,93.2 L821,96.4 L823.5,98.6 L826.6,101.9 L829.8,103.6 L831.8,108.1 L835.3,111.1 L836.9,114.5 L837.5,117.9 L839,122.2 L839.7,125.7 L841.6,130 L841.1,133.9 Z"/>
+  <g class="s-shadow-s"><path class="s-card" d="M80,103 L86,100.5 L92,100 L98,100 L104,99.4 L110,97.3 L116,97 L122,96.4 L128,96.4 L134,95.5 L140,95.2 L146,95.4 L152,94.7 L158,93.3 L164,93.5 L170,93.3 L176,92.6 L182,92.3 L188,91.5 L194,91.4 L200,93.1 L206,91.4 L212,92.5 L218,92.4 L224,92.4 L230,92.3 L236,92.7 L242,91.3 L248,92.6 L254,93 L260,93.5 L266,92.7 L272,92.9 L278,94 L284,94.3 L290,94.9 L296,94.8 L302,95.7 L308,97.3 L314,97.5 L320,98 L326,97.6 L332,98.7 L338,99.8 L344,101 L350,104.2 L350,104.5 L344,106.5 L338,105.6 L332,106.7 L326,108.8 L320,107.9 L314,109.6 L308,108.3 L302,110.5 L296,109.8 L290,111.5 L284,110.9 L278,112.1 L272,110.2 L266,112.1 L260,111.3 L254,111.8 L248,113 L242,112.9 L236,112.1 L230,111.3 L224,113.4 L218,113.2 L212,111.4 L206,111.8 L200,112.7 L194,111.8 L188,112.2 L182,112.9 L176,111.8 L170,112 L164,112 L158,110.6 L152,110.8 L146,110 L140,111.1 L134,110.7 L128,109 L122,110.3 L116,109.6 L110,108.8 L104,108.4 L98,106.2 L92,106.1 L86,105.7 L80,104 Z"/><path class="s-card" d="M460,184.3 L466,182.4 L472,180.4 L478,179.4 L484,178.6 L490,178.3 L496,179 L502,178.5 L508,177.3 L514,177.3 L520,176.4 L526,176.5 L532,177 L538,176.2 L544,175.6 L550,176.3 L556,175.7 L562,177 L568,176.1 L574,175.8 L580,176.3 L586,176.7 L592,177.5 L598,178.8 L604,179.2 L610,180.1 L616,181.3 L622,182.3 L628,182 L628,185 L622,186.3 L616,186.6 L610,186.8 L604,187.2 L598,187.2 L592,189.2 L586,188.5 L580,188.1 L574,188.9 L568,190 L562,188.7 L556,189.4 L550,189 L544,190.5 L538,190.3 L532,188.7 L526,188.5 L520,188.5 L514,188.8 L508,189.6 L502,189.1 L496,188.9 L490,188.1 L484,187.6 L478,186 L472,186.3 L466,185.8 L460,184.6 Z"/><path class="s-card" d="M830,75.5 L836,74.1 L842,73 L848,73.1 L854,71.9 L860,72.2 L866,71.1 L872,71.1 L878,70.5 L884,69.8 L890,70.4 L896,70.4 L902,69.8 L908,70.5 L914,69.5 L920,70.3 L926,71.1 L932,70.9 L938,71.9 L944,72.5 L950,71.9 L956,73.8 L962,74.5 L968,74.4 L968,76.1 L962,77 L956,77.2 L950,78.3 L944,78.6 L938,78.5 L932,80.3 L926,80.4 L920,80.8 L914,80.8 L908,79.3 L902,79.4 L896,79.3 L890,80.5 L884,80.1 L878,80.5 L872,79.8 L866,80 L860,78.8 L854,78.7 L848,78.9 L842,78.5 L836,77.6 L830,76 Z"/></g>
+  <path class="s-fringe" d="M-10,340 L-10,290.3 L-3,290.4 L4,287.8 L11,286.5 L18,286.3 L25,285.5 L32,283.1 L39,282.4 L46,281.7 L53,280.8 L60,279.9 L67,279.9 L74,279.1 L81,279.4 L88,277.9 L95,277.7 L102,278.3 L109,277.4 L116,277.5 L123,279.3 L130,278 L137,279.3 L144,279.9 L151,280.7 L158,280 L165,279.9 L172,281.3 L179,281.9 L186,281.3 L193,281.7 L200,281.4 L207,283.3 L214,282 L221,281.7 L228,282 L235,280.7 L242,282 L249,281.4 L256,279.5 L263,278.7 L270,279.2 L277,277.8 L284,276.5 L291,274.3 L298,273.9 L305,272.1 L312,271.8 L319,269.9 L326,268.6 L333,267.8 L340,266.6 L347,267 L354,265.5 L361,265.3 L368,263.2 L375,263.9 L382,262.7 L389,263.5 L396,261.6 L403,262.5 L410,263.2 L417,263.1 L424,263.6 L431,264.3 L438,264.9 L445,264.7 L452,264.7 L459,266.9 L466,267.7 L473,267.1 L480,268.8 L487,269.3 L494,270.5 L501,272 L508,271.2 L515,273.5 L522,272.9 L529,274.1 L536,275.1 L543,273.7 L550,273.7 L557,274.9 L564,274.7 L571,275 L578,273.8 L585,274.2 L592,274.7 L599,273.5 L606,272.5 L613,273.3 L620,271.8 L627,271.2 L634,270.4 L641,270.3 L648,270.3 L655,269.8 L662,268.8 L669,269.6 L676,268.9 L683,269.7 L690,269 L697,269.3 L704,269.5 L711,269.9 L718,270.8 L725,271 L732,271.2 L739,272.5 L746,274.4 L753,274.8 L760,276.6 L767,277.1 L774,279.1 L781,278.8 L788,280.4 L795,282.8 L802,284.3 L809,284.9 L816,285 L823,287.6 L830,287.1 L837,289.4 L844,289.3 L851,290.1 L858,290.1 L865,291.4 L872,291.3 L879,291.9 L886,292.6 L893,292.4 L900,292.6 L907,292.3 L914,290.5 L921,290.5 L928,291 L935,290.4 L942,288.5 L949,289 L956,287.6 L963,288.4 L970,287.1 L977,287.6 L984,287.5 L991,285.9 L998,285.8 L1005,285.4 L1010,340 Z"/><path class="s-mist" d="M-10,340 L-10,292.7 L-3,292.8 L4,290.2 L11,288.9 L18,288.7 L25,287.9 L32,285.5 L39,284.8 L46,284.1 L53,283.2 L60,282.3 L67,282.3 L74,281.5 L81,281.8 L88,280.3 L95,280.1 L102,280.7 L109,279.8 L116,279.9 L123,281.7 L130,280.4 L137,281.7 L144,282.3 L151,283.1 L158,282.4 L165,282.3 L172,283.7 L179,284.3 L186,283.7 L193,284.1 L200,283.8 L207,285.7 L214,284.4 L221,284.1 L228,284.4 L235,283.1 L242,284.4 L249,283.8 L256,281.9 L263,281.1 L270,281.6 L277,280.2 L284,278.9 L291,276.7 L298,276.3 L305,274.5 L312,274.2 L319,272.3 L326,271 L333,270.2 L340,269 L347,269.4 L354,267.9 L361,267.7 L368,265.6 L375,266.3 L382,265.1 L389,265.9 L396,264 L403,264.9 L410,265.6 L417,265.5 L424,266 L431,266.7 L438,267.3 L445,267.1 L452,267.1 L459,269.3 L466,270.1 L473,269.5 L480,271.2 L487,271.7 L494,272.9 L501,274.4 L508,273.6 L515,275.9 L522,275.3 L529,276.5 L536,277.5 L543,276.1 L550,276.1 L557,277.3 L564,277.1 L571,277.4 L578,276.2 L585,276.6 L592,277.1 L599,275.9 L606,274.9 L613,275.7 L620,274.2 L627,273.6 L634,272.8 L641,272.7 L648,272.7 L655,272.2 L662,271.2 L669,272 L676,271.3 L683,272.1 L690,271.4 L697,271.7 L704,271.9 L711,272.3 L718,273.2 L725,273.4 L732,273.6 L739,274.9 L746,276.8 L753,277.2 L760,279 L767,279.5 L774,281.5 L781,281.2 L788,282.8 L795,285.2 L802,286.7 L809,287.3 L816,287.4 L823,290 L830,289.5 L837,291.8 L844,291.7 L851,292.5 L858,292.5 L865,293.8 L872,293.7 L879,294.3 L886,295 L893,294.8 L900,295 L907,294.7 L914,292.9 L921,292.9 L928,293.4 L935,292.8 L942,290.9 L949,291.4 L956,290 L963,290.8 L970,289.5 L977,290 L984,289.9 L991,288.3 L998,288.2 L1005,287.8 L1010,340 Z"/>
+  <path class="s-fringe" d="M540,340 L540,303.2 L547,301.8 L554,303.2 L561,302.1 L568,302.6 L575,300.7 L582,300.6 L589,300.6 L596,299.7 L603,297.5 L610,296.4 L617,295.5 L624,294.3 L631,291.8 L638,289.8 L645,287.7 L652,286.3 L659,284.5 L666,282 L673,280.3 L680,277.8 L687,274.4 L694,272.5 L701,268.3 L708,268 L715,264.6 L722,261.5 L729,258.1 L736,255.9 L743,254.1 L750,250.5 L757,246.6 L764,244 L771,241.1 L778,238.8 L785,235.2 L792,233.6 L799,229.7 L806,228.2 L813,225.7 L820,223.5 L827,219.8 L834,218 L841,218.1 L848,215.7 L855,214.1 L862,213.9 L869,211.2 L876,211.7 L883,210.2 L890,210.8 L897,211.3 L904,213.2 L911,213.9 L918,214.9 L925,215.5 L932,217 L939,219.2 L946,222 L953,222.7 L960,226.2 L967,228.8 L974,231.1 L981,235.6 L988,238 L995,242.3 L1002,245.2 L1009,247.5 L1010,340 Z"/><path class="s-hill1 s-shadow-s" d="M540,340 L540,305.6 L547,304.2 L554,305.6 L561,304.5 L568,305 L575,303.1 L582,303 L589,303 L596,302.1 L603,299.9 L610,298.8 L617,297.9 L624,296.7 L631,294.2 L638,292.2 L645,290.1 L652,288.7 L659,286.9 L666,284.4 L673,282.7 L680,280.2 L687,276.8 L694,274.9 L701,270.7 L708,270.4 L715,267 L722,263.9 L729,260.5 L736,258.3 L743,256.5 L750,252.9 L757,249 L764,246.4 L771,243.5 L778,241.2 L785,237.6 L792,236 L799,232.1 L806,230.6 L813,228.1 L820,225.9 L827,222.2 L834,220.4 L841,220.5 L848,218.1 L855,216.5 L862,216.3 L869,213.6 L876,214.1 L883,212.6 L890,213.2 L897,213.7 L904,215.6 L911,216.3 L918,217.3 L925,217.9 L932,219.4 L939,221.6 L946,224.4 L953,225.1 L960,228.6 L967,231.2 L974,233.5 L981,238 L988,240.4 L995,244.7 L1002,247.6 L1009,249.9 L1010,340 Z"/>
+  <g class="s-shadow-s" transform="translate(880 218)">
+  <path class="s-card" d="M-12,0 L-7.5,-70 L7.5,-70 L12,0 Z"/>
+  <path class="s-ink" d="M-10,-26 L-8.9,-42 L8.9,-42 L10,-26 Z"/>
+  <rect class="s-ink" x="-9.5" y="-76" width="19" height="6" rx="1.5"/>
+  <rect class="s-pear" x="-5.5" y="-87" width="11" height="11" rx="2"/>
+  <path class="s-ink" d="M-8.5,-87 L0,-97 L8.5,-87 Z"/>
+</g>
+  <path class="s-fringe" d="M-10,340 L-10,262.2 L-3,258.3 L4,255.1 L11,252 L18,248.3 L25,247.1 L32,243.2 L39,241.3 L46,237.9 L53,236.5 L60,233.6 L67,230.5 L74,230 L81,227.4 L88,227.5 L95,224.6 L102,226.2 L109,225.7 L116,223.5 L123,223.2 L130,224.8 L137,226.1 L144,226.9 L151,226.6 L158,229.3 L165,229 L172,230.7 L179,232.3 L186,234 L193,236 L200,237.8 L207,240.1 L214,243.1 L221,244.7 L228,245.9 L235,250.2 L242,250.8 L249,253.1 L256,254 L263,256.2 L270,257.7 L277,260.9 L284,261.9 L291,264.1 L298,263.4 L305,266.4 L312,267.1 L319,268.6 L326,269.7 L333,269.8 L340,272 L347,272.8 L354,274.5 L361,275.6 L368,274.6 L375,275.8 L382,277.1 L389,280.2 L396,279.4 L403,281.2 L410,283.1 L417,285.1 L424,284.2 L431,286.6 L438,287.3 L445,290.3 L452,290.8 L459,292.1 L466,292.1 L470,340 Z"/><path class="s-hill2 s-shadow-s" d="M-10,340 L-10,264.6 L-3,260.7 L4,257.5 L11,254.4 L18,250.7 L25,249.5 L32,245.6 L39,243.7 L46,240.3 L53,238.9 L60,236 L67,232.9 L74,232.4 L81,229.8 L88,229.9 L95,227 L102,228.6 L109,228.1 L116,225.9 L123,225.6 L130,227.2 L137,228.5 L144,229.3 L151,229 L158,231.7 L165,231.4 L172,233.1 L179,234.7 L186,236.4 L193,238.4 L200,240.2 L207,242.5 L214,245.5 L221,247.1 L228,248.3 L235,252.6 L242,253.2 L249,255.5 L256,256.4 L263,258.6 L270,260.1 L277,263.3 L284,264.3 L291,266.5 L298,265.8 L305,268.8 L312,269.5 L319,271 L326,272.1 L333,272.2 L340,274.4 L347,275.2 L354,276.9 L361,278 L368,277 L375,278.2 L382,279.5 L389,282.6 L396,281.8 L403,283.6 L410,285.5 L417,287.5 L424,286.6 L431,289 L438,289.7 L445,292.7 L452,293.2 L459,294.5 L466,294.5 L470,340 Z"/>
+  <g class="s-shadow-s"><g transform="translate(66 236.5)"><rect class="s-card" x="0" y="-16" width="20" height="16" rx="1.5"/><path class="s-roof1" d="M-2,-16 L10,-24.4 L22,-16 Z"/><rect class="s-ink2" x="6" y="-9.9" width="3.6" height="4.8" rx="1"/></g><g transform="translate(98 231.8)"><rect class="s-card" x="0" y="-21" width="28" height="21" rx="1.5"/><path class="s-roof2" d="M-2,-21 L14,-32.76 L30,-21 Z"/><rect class="s-ink2" x="8.4" y="-13" width="5" height="6.3" rx="1"/></g><g transform="translate(136 233.6)"><rect class="s-card" x="0" y="-15" width="18" height="15" rx="1.5"/><path class="s-roof3" d="M-2,-15 L9,-22.56 L20,-15 Z"/><rect class="s-ink2" x="5.4" y="-9.3" width="3.2" height="4.5" rx="1"/></g><g transform="translate(168 240.9)"><rect class="s-card" x="0" y="-19" width="26" height="19" rx="1.5"/><path class="s-roof1" d="M-2,-19 L13,-29.92 L28,-19 Z"/><rect class="s-ink2" x="7.8" y="-11.8" width="4.7" height="5.7" rx="1"/></g><g transform="translate(206 250.9)"><rect class="s-card" x="0" y="-15" width="20" height="15" rx="1.5"/><path class="s-roof2" d="M-2,-15 L10,-23.4 L22,-15 Z"/><rect class="s-ink2" x="6" y="-9.3" width="3.6" height="4.5" rx="1"/></g></g>
+  <path class="s-fringe" d="M-10,570 L-10,299.6 L-3,299.5 L4,300.1 L11,299.3 L18,299.8 L25,299.3 L32,299.5 L39,299.7 L46,299.6 L53,300.2 L60,301 L67,300.2 L74,299.9 L81,299.6 L88,299 L95,299.6 L102,300.1 L109,298.5 L116,299.6 L123,299.7 L130,299.7 L137,298.7 L144,297.9 L151,297.9 L158,297.7 L165,299.4 L172,298.6 L179,299.2 L186,299.8 L193,300.1 L200,299.1 L207,298.8 L214,300.2 L221,299.5 L228,299 L235,298.3 L242,298.1 L249,299.2 L256,297.8 L263,297.5 L270,297.2 L277,297.5 L284,297.1 L291,297 L298,296.4 L305,296.2 L312,296.1 L319,295 L326,294.5 L333,295.1 L340,295.8 L347,295.5 L354,294.8 L361,295.4 L368,294 L375,294.3 L382,295.4 L389,295.2 L396,296.3 L403,294.7 L410,295.5 L417,296.1 L424,295.3 L431,295.6 L438,296.7 L445,295.8 L452,297.3 L459,296.6 L466,296.5 L473,297.3 L480,297.7 L487,297.2 L494,297.4 L501,296.7 L508,295.9 L515,296.9 L522,296.5 L529,297.5 L536,297.8 L543,297 L550,296.4 L557,298.1 L564,297.5 L571,297.8 L578,298.3 L585,298.4 L592,298.3 L599,299.3 L606,298.4 L613,298.8 L620,298.7 L627,300 L634,301 L641,301.4 L648,301.6 L655,301.2 L662,300.6 L669,300.7 L676,300.9 L683,300.1 L690,299.8 L697,299.3 L704,299.7 L711,300.7 L718,298.6 L725,298.9 L732,299.7 L739,299.5 L746,297.9 L753,297.3 L760,297.8 L767,297.1 L774,296.8 L781,297.5 L788,298.2 L795,297.7 L802,296.7 L809,297.1 L816,297.4 L823,296.9 L830,296.8 L837,298.6 L844,298.5 L851,296.7 L858,296.9 L865,298.5 L872,297.6 L879,297.7 L886,296.7 L893,296.1 L900,296.8 L907,295.5 L914,295.8 L921,296.3 L928,296.2 L935,296.1 L942,295.1 L949,294.5 L956,295.6 L963,295.4 L970,295.2 L977,295 L984,294 L991,294.6 L998,295.4 L1005,295 L1010,570 Z"/><path class="s-sea1 s-shadow" d="M-10,570 L-10,302 L-3,301.9 L4,302.5 L11,301.7 L18,302.2 L25,301.7 L32,301.9 L39,302.1 L46,302 L53,302.6 L60,303.4 L67,302.6 L74,302.3 L81,302 L88,301.4 L95,302 L102,302.5 L109,300.9 L116,302 L123,302.1 L130,302.1 L137,301.1 L144,300.3 L151,300.3 L158,300.1 L165,301.8 L172,301 L179,301.6 L186,302.2 L193,302.5 L200,301.5 L207,301.2 L214,302.6 L221,301.9 L228,301.4 L235,300.7 L242,300.5 L249,301.6 L256,300.2 L263,299.9 L270,299.6 L277,299.9 L284,299.5 L291,299.4 L298,298.8 L305,298.6 L312,298.5 L319,297.4 L326,296.9 L333,297.5 L340,298.2 L347,297.9 L354,297.2 L361,297.8 L368,296.4 L375,296.7 L382,297.8 L389,297.6 L396,298.7 L403,297.1 L410,297.9 L417,298.5 L424,297.7 L431,298 L438,299.1 L445,298.2 L452,299.7 L459,299 L466,298.9 L473,299.7 L480,300.1 L487,299.6 L494,299.8 L501,299.1 L508,298.3 L515,299.3 L522,298.9 L529,299.9 L536,300.2 L543,299.4 L550,298.8 L557,300.5 L564,299.9 L571,300.2 L578,300.7 L585,300.8 L592,300.7 L599,301.7 L606,300.8 L613,301.2 L620,301.1 L627,302.4 L634,303.4 L641,303.8 L648,304 L655,303.6 L662,303 L669,303.1 L676,303.3 L683,302.5 L690,302.2 L697,301.7 L704,302.1 L711,303.1 L718,301 L725,301.3 L732,302.1 L739,301.9 L746,300.3 L753,299.7 L760,300.2 L767,299.5 L774,299.2 L781,299.9 L788,300.6 L795,300.1 L802,299.1 L809,299.5 L816,299.8 L823,299.3 L830,299.2 L837,301 L844,300.9 L851,299.1 L858,299.3 L865,300.9 L872,300 L879,300.1 L886,299.1 L893,298.5 L900,299.2 L907,297.9 L914,298.2 L921,298.7 L928,298.6 L935,298.5 L942,297.5 L949,296.9 L956,298 L963,297.8 L970,297.6 L977,297.4 L984,296.4 L991,297 L998,297.8 L1005,297.4 L1010,570 Z"/>
+  <path class="s-fringe" d="M-10,570 L-10,335.9 L-3,337.8 L4,337.2 L11,336.2 L18,335.6 L25,335.9 L32,335.9 L39,334.2 L46,334.4 L53,334.3 L60,333.1 L67,334.4 L74,334.5 L81,332.5 L88,334.4 L95,332.9 L102,332.9 L109,332.5 L116,331.9 L123,332.6 L130,334.2 L137,332.8 L144,332.1 L151,334.3 L158,334.1 L165,332.7 L172,334.1 L179,333.8 L186,332.2 L193,334 L200,333 L207,333.2 L214,332.6 L221,332.1 L228,331.9 L235,332.3 L242,333.2 L249,330.8 L256,331.2 L263,329.4 L270,329.7 L277,328.8 L284,329.7 L291,329.7 L298,329.2 L305,327.5 L312,326.3 L319,327.5 L326,326.1 L333,325.1 L340,326.9 L347,325.1 L354,325.7 L361,326.5 L368,325.5 L375,324.9 L382,325.4 L389,327.5 L396,326.1 L403,327.8 L410,327.4 L417,326.9 L424,327.6 L431,328.9 L438,329.8 L445,330.3 L452,329.4 L459,329.2 L466,330.2 L473,330.2 L480,330.3 L487,330.3 L494,330.9 L501,330.1 L508,331.2 L515,330.9 L522,331.6 L529,331.4 L536,331 L543,330.7 L550,330.4 L557,331.1 L564,330.1 L571,330 L578,330.4 L585,332.2 L592,330.4 L599,332.7 L606,332.2 L613,331.8 L620,332.4 L627,332.4 L634,333.4 L641,333.8 L648,332.7 L655,332.9 L662,333.4 L669,335.9 L676,334.5 L683,336.2 L690,336.3 L697,337.7 L704,337.9 L711,337.3 L718,338.3 L725,338.5 L732,337.7 L739,337 L746,338 L753,337.1 L760,337.9 L767,335.7 L774,336.9 L781,335.9 L788,335.9 L795,334.3 L802,334.9 L809,335.4 L816,334.6 L823,333.1 L830,333.2 L837,332.9 L844,331.5 L851,331.2 L858,331.2 L865,332.1 L872,331 L879,329.5 L886,329.7 L893,331.6 L900,330 L907,330.4 L914,330.1 L921,329.4 L928,331.3 L935,330.8 L942,330.2 L949,330.7 L956,329.8 L963,329.8 L970,331.9 L977,331.1 L984,330.5 L991,331.3 L998,329.7 L1005,329.4 L1010,570 Z"/><path class="s-sea2 s-shadow" d="M-10,570 L-10,338.3 L-3,340.2 L4,339.6 L11,338.6 L18,338 L25,338.3 L32,338.3 L39,336.6 L46,336.8 L53,336.7 L60,335.5 L67,336.8 L74,336.9 L81,334.9 L88,336.8 L95,335.3 L102,335.3 L109,334.9 L116,334.3 L123,335 L130,336.6 L137,335.2 L144,334.5 L151,336.7 L158,336.5 L165,335.1 L172,336.5 L179,336.2 L186,334.6 L193,336.4 L200,335.4 L207,335.6 L214,335 L221,334.5 L228,334.3 L235,334.7 L242,335.6 L249,333.2 L256,333.6 L263,331.8 L270,332.1 L277,331.2 L284,332.1 L291,332.1 L298,331.6 L305,329.9 L312,328.7 L319,329.9 L326,328.5 L333,327.5 L340,329.3 L347,327.5 L354,328.1 L361,328.9 L368,327.9 L375,327.3 L382,327.8 L389,329.9 L396,328.5 L403,330.2 L410,329.8 L417,329.3 L424,330 L431,331.3 L438,332.2 L445,332.7 L452,331.8 L459,331.6 L466,332.6 L473,332.6 L480,332.7 L487,332.7 L494,333.3 L501,332.5 L508,333.6 L515,333.3 L522,334 L529,333.8 L536,333.4 L543,333.1 L550,332.8 L557,333.5 L564,332.5 L571,332.4 L578,332.8 L585,334.6 L592,332.8 L599,335.1 L606,334.6 L613,334.2 L620,334.8 L627,334.8 L634,335.8 L641,336.2 L648,335.1 L655,335.3 L662,335.8 L669,338.3 L676,336.9 L683,338.6 L690,338.7 L697,340.1 L704,340.3 L711,339.7 L718,340.7 L725,340.9 L732,340.1 L739,339.4 L746,340.4 L753,339.5 L760,340.3 L767,338.1 L774,339.3 L781,338.3 L788,338.3 L795,336.7 L802,337.3 L809,337.8 L816,337 L823,335.5 L830,335.6 L837,335.3 L844,333.9 L851,333.6 L858,333.6 L865,334.5 L872,333.4 L879,331.9 L886,332.1 L893,334 L900,332.4 L907,332.8 L914,332.5 L921,331.8 L928,333.7 L935,333.2 L942,332.6 L949,333.1 L956,332.2 L963,332.2 L970,334.3 L977,333.5 L984,332.9 L991,333.7 L998,332.1 L1005,331.8 L1010,570 Z"/>
+  <g class="s-shadow-s" transform="translate(596 362) scale(0.82)">
+  <path class="s-pear" d="M-17,0 L-11,-36 L11,-36 L17,0 Z"/>
+  <path class="s-ink" d="M-14.2,-17 L-13.1,-24 L13.1,-24 L14.2,-17 Z"/>
+  <path class="s-ink-line" d="M-9,-36 L0,-58 L9,-36"/>
+  <g id="bell" transform="rotate(0 0 -58)"><path class="s-ink" d="M-6,-44 C-6,-52 -4,-56 0,-56 C4,-56 6,-52 6,-44 L8,-42 L-8,-42 Z"/><circle class="s-ink" cx="0" cy="-40" r="2"/></g>
+</g>
+  <path class="s-fringe" d="M-10,570 L-10,390.2 L-3,389.6 L4,387.9 L11,389.4 L18,387.9 L25,387.2 L32,387.2 L39,386 L46,386.8 L53,387.9 L60,387.8 L67,385.8 L74,386.9 L81,385.2 L88,385.6 L95,388 L102,385.7 L109,387.9 L116,385.4 L123,386.5 L130,386.6 L137,386.2 L144,387.7 L151,387.9 L158,386.3 L165,386.7 L172,387.2 L179,385.5 L186,385.6 L193,385.2 L200,386.4 L207,386 L214,384.2 L221,384.8 L228,384.3 L235,381.3 L242,382.9 L249,380.2 L256,380 L263,380.3 L270,380.1 L277,379.8 L284,377.7 L291,379.3 L298,377.3 L305,377.9 L312,376.3 L319,378.1 L326,377.7 L333,375.7 L340,377.7 L347,376.4 L354,376.1 L361,378.5 L368,376.5 L375,377 L382,379.7 L389,380.5 L396,380.2 L403,380.4 L410,382.1 L417,380.1 L424,381.1 L431,383.4 L438,382.3 L445,382.9 L452,385.5 L459,384.4 L466,385.7 L473,385.7 L480,385.5 L487,386.9 L494,386.9 L501,385.6 L508,386.8 L515,387.7 L522,385.2 L529,387.6 L536,388.1 L543,385.8 L550,386.7 L557,385.2 L564,386.2 L571,387.7 L578,386.7 L585,387 L592,385.9 L599,386.1 L606,385.3 L613,386.8 L620,386 L627,386.9 L634,388.2 L641,387.6 L648,386.6 L655,389.2 L662,387 L669,388.5 L676,388.2 L683,390.7 L690,389 L697,389.5 L704,392.1 L711,390.7 L718,393.7 L725,393.7 L732,393.1 L739,392.6 L746,393.9 L753,393.5 L760,393.3 L767,393.1 L774,394.5 L781,394.9 L788,393.9 L795,393.1 L802,394.3 L809,393.4 L816,392.6 L823,393.2 L830,391 L837,391.4 L844,388.9 L851,391 L858,389.4 L865,388.2 L872,387.2 L879,388 L886,387.1 L893,385.3 L900,385.3 L907,383.7 L914,383.4 L921,383 L928,384.4 L935,381.9 L942,383.4 L949,381.7 L956,381.6 L963,383.6 L970,383.2 L977,382 L984,383.1 L991,382.1 L998,381.6 L1005,383 L1010,570 Z"/><path class="s-sea3 s-shadow" d="M-10,570 L-10,392.6 L-3,392 L4,390.3 L11,391.8 L18,390.3 L25,389.6 L32,389.6 L39,388.4 L46,389.2 L53,390.3 L60,390.2 L67,388.2 L74,389.3 L81,387.6 L88,388 L95,390.4 L102,388.1 L109,390.3 L116,387.8 L123,388.9 L130,389 L137,388.6 L144,390.1 L151,390.3 L158,388.7 L165,389.1 L172,389.6 L179,387.9 L186,388 L193,387.6 L200,388.8 L207,388.4 L214,386.6 L221,387.2 L228,386.7 L235,383.7 L242,385.3 L249,382.6 L256,382.4 L263,382.7 L270,382.5 L277,382.2 L284,380.1 L291,381.7 L298,379.7 L305,380.3 L312,378.7 L319,380.5 L326,380.1 L333,378.1 L340,380.1 L347,378.8 L354,378.5 L361,380.9 L368,378.9 L375,379.4 L382,382.1 L389,382.9 L396,382.6 L403,382.8 L410,384.5 L417,382.5 L424,383.5 L431,385.8 L438,384.7 L445,385.3 L452,387.9 L459,386.8 L466,388.1 L473,388.1 L480,387.9 L487,389.3 L494,389.3 L501,388 L508,389.2 L515,390.1 L522,387.6 L529,390 L536,390.5 L543,388.2 L550,389.1 L557,387.6 L564,388.6 L571,390.1 L578,389.1 L585,389.4 L592,388.3 L599,388.5 L606,387.7 L613,389.2 L620,388.4 L627,389.3 L634,390.6 L641,390 L648,389 L655,391.6 L662,389.4 L669,390.9 L676,390.6 L683,393.1 L690,391.4 L697,391.9 L704,394.5 L711,393.1 L718,396.1 L725,396.1 L732,395.5 L739,395 L746,396.3 L753,395.9 L760,395.7 L767,395.5 L774,396.9 L781,397.3 L788,396.3 L795,395.5 L802,396.7 L809,395.8 L816,395 L823,395.6 L830,393.4 L837,393.8 L844,391.3 L851,393.4 L858,391.8 L865,390.6 L872,389.6 L879,390.4 L886,389.5 L893,387.7 L900,387.7 L907,386.1 L914,385.8 L921,385.4 L928,386.8 L935,384.3 L942,385.8 L949,384.1 L956,384 L963,386 L970,385.6 L977,384.4 L984,385.5 L991,384.5 L998,384 L1005,385.4 L1010,570 Z"/>
+  <g><path class="s-ripple" d="M422.4,462.6 q14.2,-5.7 28.3,0"/><path class="s-ripple" d="M680.2,373.6 q8.1,-3.2 16.2,0"/><path class="s-ripple" d="M458.1,352.4 q9,-3.6 18,0"/><path class="s-ripple" d="M417.4,414.5 q9.9,-4 19.9,0"/><path class="s-ripple" d="M522.4,376.8 q7.7,-3.1 15.5,0"/><path class="s-ripple" d="M592.3,403.4 q8.5,-3.4 16.9,0"/><path class="s-ripple" d="M442.4,364.8 q7.8,-3.1 15.5,0"/><path class="s-ripple" d="M916.4,364.7 q7.5,-3 15.1,0"/><path class="s-ripple" d="M990.5,466.7 q14.6,-5.8 29.1,0"/><path class="s-ripple" d="M380.6,397.1 q11.3,-4.5 22.6,0"/></g>
+  <g class="s-shadow"><rect class="s-kraft-dk" x="18" y="392" width="17" height="150" rx="3"/><rect class="s-kraft-dk" x="96" y="392" width="17" height="150" rx="3"/><rect class="s-kraft-dk" x="174" y="392" width="17" height="150" rx="3"/><rect class="s-kraft-dk" x="252" y="392" width="17" height="150" rx="3"/>
+  <rect class="s-kraft" x="-20" y="376" width="312" height="20" rx="4"/><rect class="s-kraft-dk" x="12" y="379" width="1.6" height="16"/><rect class="s-kraft-dk" x="48" y="379" width="1.6" height="16"/><rect class="s-kraft-dk" x="84" y="379" width="1.6" height="16"/><rect class="s-kraft-dk" x="120" y="379" width="1.6" height="16"/><rect class="s-kraft-dk" x="156" y="379" width="1.6" height="16"/><rect class="s-kraft-dk" x="192" y="379" width="1.6" height="16"/><rect class="s-kraft-dk" x="228" y="379" width="1.6" height="16"/><rect class="s-kraft-dk" x="264" y="379" width="1.6" height="16"/>
+  <rect class="s-kraft-dk" x="-20" y="392" width="312" height="4"/>
+  <rect class="s-ink2" x="254" y="360" width="16" height="18" rx="5"/>
+  <rect class="s-ink2" x="250" y="358" width="24" height="6" rx="3"/>
+  <path class="s-rope" d="M262,366 C250,390 236,388 230,378"/>
+</g>
+  <g id="boat" transform="translate(390 452)">
+  <ellipse class="s-sea-shadow" cx="8" cy="5" rx="104" ry="8"/>
+  <g class="s-shadow">
+    <rect class="s-mast" x="0.5" y="-238" width="4" height="144" rx="2"/>
+    <path id="pennant" class="s-pear" d="M3,-236 L3,-226 L12,-219 Z"/>
+    <path id="sail" class="s-card" d="M5,-226 L5,-112 Q25,-109 44,-110 Q11,-169 5,-226 Z"/>
+    <path id="sail-shade" class="s-sail-shade" d="M5,-226 L5,-112 Z" opacity="0"/>
+    <path id="sail-crease" class="s-fold" d="M6,-200 L36,-118"/>
+    <path class="s-card" d="M-92,-34 L92,-34 L62,2 L-62,2 Z"/>
+    <path class="s-card-shade" d="M8,-34 L92,-34 L62,2 L14,2 Z"/>
+    <path class="s-card" d="M-54,-34 L2,-100 L2,-34 Z"/>
+    <path class="s-card-shade" d="M2,-100 L58,-34 L2,-34 Z"/>
+    <path class="s-fold" d="M-92,-34 L92,-34 M2,-100 L2,-34 M-62,2 L-40,-34 M62,2 L40,-34"/>
+  </g>
+</g>
+  <path class="s-fringe" d="M-10,570 L-10,484.2 L-3,484.6 L4,484.6 L11,486.2 L18,485.7 L25,484.7 L32,486.7 L39,484.7 L46,485.6 L53,484.8 L60,485.4 L67,485.7 L74,484.4 L81,484.7 L88,485 L95,484.8 L102,483.6 L109,482 L116,482.3 L123,484.3 L130,483.3 L137,480.9 L144,481.8 L151,482.8 L158,479.6 L165,481.7 L172,480 L179,478.7 L186,478.7 L193,479.7 L200,478.9 L207,480.3 L214,478 L221,480.7 L228,479.4 L235,478.9 L242,480.1 L249,479 L256,480.4 L263,481.1 L270,479.9 L277,480.7 L284,479.6 L291,479.1 L298,481.4 L305,480.5 L312,479 L319,481.7 L326,479 L333,479 L340,480.4 L347,478.9 L354,481.4 L361,479.8 L368,481.8 L375,479 L382,479.1 L389,479.1 L396,480.3 L403,477.5 L410,476.6 L417,476.5 L424,476.7 L431,475.1 L438,475.2 L445,474.9 L452,475.3 L459,472.8 L466,473.2 L473,472.5 L480,471.5 L487,472.3 L494,469.4 L501,468.8 L508,468.6 L515,468.7 L522,467.3 L529,467.4 L536,465.6 L543,464.7 L550,465.9 L557,464.5 L564,465.2 L571,464.3 L578,465.6 L585,463.5 L592,464.4 L599,465.8 L606,464.6 L613,463.6 L620,464.3 L627,464.6 L634,465.9 L641,464.4 L648,466.2 L655,466.3 L662,467.5 L669,465.9 L676,466.4 L683,470 L690,468.7 L697,468.6 L704,470 L711,471.4 L718,469.6 L725,470 L732,470.5 L739,471.6 L746,471 L753,473 L760,471.5 L767,473 L774,472.2 L781,473.4 L788,475.5 L795,474 L802,473 L809,474.6 L816,475.5 L823,474.5 L830,473.2 L837,474 L844,473.9 L851,473.2 L858,473.8 L865,474.8 L872,474 L879,473.8 L886,472.9 L893,474.3 L900,473.7 L907,472.4 L914,474.6 L921,474.2 L928,474.7 L935,472.7 L942,472.6 L949,475.3 L956,473.5 L963,474.8 L970,475 L977,475 L984,478.1 L991,478.5 L998,477.7 L1005,478.2 L1010,570 Z"/><path class="s-sea4 s-shadow" d="M-10,570 L-10,486.6 L-3,487 L4,487 L11,488.6 L18,488.1 L25,487.1 L32,489.1 L39,487.1 L46,488 L53,487.2 L60,487.8 L67,488.1 L74,486.8 L81,487.1 L88,487.4 L95,487.2 L102,486 L109,484.4 L116,484.7 L123,486.7 L130,485.7 L137,483.3 L144,484.2 L151,485.2 L158,482 L165,484.1 L172,482.4 L179,481.1 L186,481.1 L193,482.1 L200,481.3 L207,482.7 L214,480.4 L221,483.1 L228,481.8 L235,481.3 L242,482.5 L249,481.4 L256,482.8 L263,483.5 L270,482.3 L277,483.1 L284,482 L291,481.5 L298,483.8 L305,482.9 L312,481.4 L319,484.1 L326,481.4 L333,481.4 L340,482.8 L347,481.3 L354,483.8 L361,482.2 L368,484.2 L375,481.4 L382,481.5 L389,481.5 L396,482.7 L403,479.9 L410,479 L417,478.9 L424,479.1 L431,477.5 L438,477.6 L445,477.3 L452,477.7 L459,475.2 L466,475.6 L473,474.9 L480,473.9 L487,474.7 L494,471.8 L501,471.2 L508,471 L515,471.1 L522,469.7 L529,469.8 L536,468 L543,467.1 L550,468.3 L557,466.9 L564,467.6 L571,466.7 L578,468 L585,465.9 L592,466.8 L599,468.2 L606,467 L613,466 L620,466.7 L627,467 L634,468.3 L641,466.8 L648,468.6 L655,468.7 L662,469.9 L669,468.3 L676,468.8 L683,472.4 L690,471.1 L697,471 L704,472.4 L711,473.8 L718,472 L725,472.4 L732,472.9 L739,474 L746,473.4 L753,475.4 L760,473.9 L767,475.4 L774,474.6 L781,475.8 L788,477.9 L795,476.4 L802,475.4 L809,477 L816,477.9 L823,476.9 L830,475.6 L837,476.4 L844,476.3 L851,475.6 L858,476.2 L865,477.2 L872,476.4 L879,476.2 L886,475.3 L893,476.7 L900,476.1 L907,474.8 L914,477 L921,476.6 L928,477.1 L935,475.1 L942,475 L949,477.7 L956,475.9 L963,477.2 L970,477.4 L977,477.4 L984,480.5 L991,480.9 L998,480.1 L1005,480.6 L1010,570 Z"/>
+  <g><path class="s-ripple" d="M829.6,509.2 q13,-5.2 26.1,0"/><path class="s-ripple" d="M897.6,544.5 q15.1,-6.1 30.3,0"/><path class="s-ripple" d="M626.8,540.5 q17.3,-6.9 34.5,0"/><path class="s-ripple" d="M741.7,519.4 q13.6,-5.5 27.3,0"/><path class="s-ripple" d="M471.9,516.3 q16.6,-6.7 33.3,0"/><path class="s-ripple" d="M192.1,511 q14,-5.6 27.9,0"/><path class="s-ripple" d="M102.1,530.6 q16.7,-6.7 33.4,0"/></g>
+  <g id="streaks"><line class="s-streak" data-i="0" x1="845.9" y1="336.5" x2="917.6" y2="336.5"/><line class="s-streak" data-i="1" x1="473.6" y1="375.7" x2="556" y2="375.7"/><line class="s-streak" data-i="2" x1="994.9" y1="412.9" x2="1065.4" y2="412.9"/><line class="s-streak" data-i="3" x1="391.2" y1="457.3" x2="479.6" y2="457.3"/><line class="s-streak" data-i="4" x1="138.3" y1="498.6" x2="216.2" y2="498.6"/><line class="s-streak" data-i="5" x1="135.9" y1="540.1" x2="272.1" y2="540.1"/><line class="s-streak" data-i="6" x1="407.3" y1="366.5" x2="493.3" y2="366.5"/><line class="s-streak" data-i="7" x1="898" y1="406" x2="975.1" y2="406"/><line class="s-streak" data-i="8" x1="350.9" y1="450.4" x2="449.3" y2="450.4"/><line class="s-streak" data-i="9" x1="467.4" y1="487.1" x2="592.2" y2="487.1"/><line class="s-streak" data-i="10" x1="117.5" y1="529.5" x2="241.1" y2="529.5"/><line class="s-streak" data-i="11" x1="923" y1="354.6" x2="981.2" y2="354.6"/><line class="s-streak" data-i="12" x1="397.9" y1="396.9" x2="490.5" y2="396.9"/><line class="s-streak" data-i="13" x1="513.9" y1="440.2" x2="599.3" y2="440.2"/><line class="s-streak" data-i="14" x1="637.3" y1="481.7" x2="718.6" y2="481.7"/><line class="s-streak" data-i="15" x1="933.6" y1="524.6" x2="1023.1" y2="524.6"/><line class="s-streak" data-i="16" x1="615.6" y1="348.6" x2="669.7" y2="348.6"/><line class="s-streak" data-i="17" x1="366.6" y1="389.5" x2="437" y2="389.5"/></g>
+</svg>
+      <div class="scene-say only" data-for="consent">
+        <p class="say-big">This scene has no wind yet</p>
+        <p class="say-small">Breathe out, silently, and the sail fills.</p>
+      </div>
+      <div class="scene-say only" data-for="framing">
+        <p class="say-big">Find your frame</p>
+        <p class="say-small">The scene waits for calibration and a <span class="mono">3</span>&nbsp;s count-in.</p>
+      </div>
+      <p class="scene-tag only" data-for="take" id="tag-take">Live take</p>
+      <p class="scene-tag only" data-for="edit" id="tag-edit">Playing Take 2</p>
+    </div>
+
+    <section class="sheet" id="sheet" aria-label="Cue sheet">
+      <div class="lab lab-cues">Cues</div>
+      <div class="track cues" id="cues"></div>
+      <div class="lab lab-ruler"></div>
+      <div class="track ruler" id="ruler" aria-hidden="true"></div>
+      <div class="lanes" id="lanes">
+        <div class="lane-empty only" data-for="consent">
+          <p><b>No takes yet.</b> Each take becomes a lane of wind here, under the cues.</p>
+        </div>
+        <ol class="steps only" data-for="framing">
+          <li class="is-now"><b>Framing</b><span class="step-note">until it sees your face and chest</span></li>
+          <li><b>Calibrate <span class="mono">4</span>&nbsp;s</b><span class="step-note">breathe in, then out</span></li>
+          <li><b>Count-in <span class="mono">3</span>&nbsp;s</b><span class="step-note">quiet on set</span></li>
+          <li><b>Scene <span class="mono">20</span>&nbsp;s</b><span class="step-note">your breath is the wind</span></li>
+        </ol>
+      </div>
+      <div class="ph-layer" aria-hidden="true">
+        <div class="punch" id="punch"></div>
+        <div class="playhead" id="playhead"><span class="ph-knob"></span></div>
+      </div>
+    </section>
+
+    <div class="transport" id="transport">
+      <div class="only tp" data-for="consent">
+        <p class="tp-note">Record a take once the camera is allowed, or play the sample.</p>
+      </div>
+      <div class="only tp" data-for="framing">
+        <span class="timecode mono">00.00 <span class="tc-of">/ 20.00&nbsp;s</span></span>
+        <p class="tp-note">The take has not started. Nothing is kept until it does.</p>
+      </div>
+      <div class="only tp" data-for="take">
+        <span class="timecode mono" id="tc-take">12.50 <span class="tc-of">/ 20.00&nbsp;s</span></span>
+        <p class="tp-note">The scene keeps playing while the light is on; that stretch gives no wind.</p>
+      </div>
+      <div class="only tp" data-for="edit">
+        <button type="button" class="btn btn-icon" id="play" aria-label="Play from the playhead" aria-keyshortcuts="Space">
+          <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path class="ic-play" d="M6,4 L16,10 L6,16 Z"/><path class="ic-pause" d="M5,4 H8.5 V16 H5 Z M11.5,4 H15 V16 H11.5 Z"/></svg>
+        </button>
+        <span class="timecode mono" id="tc-edit">06.00 <span class="tc-of">/ 20.00&nbsp;s</span></span>
+        <div class="ab" role="radiogroup" aria-label="Take at the playhead" id="ab">
+          <button type="button" role="radio" aria-checked="false" class="ab-opt" data-take="0" aria-keyshortcuts="A"><kbd>A</kbd> Take 1</button>
+          <button type="button" role="radio" aria-checked="true" class="ab-opt" data-take="1" aria-keyshortcuts="B"><kbd>B</kbd> Take 2</button>
+          <span class="ab-knob" aria-hidden="true"></span>
+        </div>
+        <button type="button" class="btn btn-punch" id="punch-btn" aria-label="Punch-in: re-record 4.0 to 8.0 s">Punch-in <span class="punch-range"><span class="mono">4.0</span> to <span class="mono">8.0</span>&nbsp;s</span><span class="punch-short"><span class="mono">4</span> to <span class="mono">8</span>&nbsp;s</span></button>
+        <button type="button" class="btn btn-primary" id="keep">Keep Take 2</button>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="./data.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
