@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'">
+  <title>Phép thử tín hiệu thở</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, "Segoe UI", sans-serif; }
+    body { margin: 0; background: #0f1115; color: #e6e6e6; }
+    main { padding: 20px 28px; display: grid; gap: 14px; }
+    header { display: flex; align-items: baseline; gap: 16px; }
+    h1 { font-size: 18px; margin: 0; font-weight: 600; }
+    .status { font-size: 13px; color: #9aa3ad; display: flex; gap: 18px; flex-wrap: wrap; }
+    .status b { color: #e6e6e6; font-weight: 600; }
+    .phase { background: #171a21; border: 1px solid #262b35; border-radius: 10px; padding: 16px 20px; }
+    .phase h2 { margin: 0 0 8px; font-size: 30px; }
+    .phase p { margin: 0; font-size: 16px; line-height: 1.5; max-width: 900px; }
+    .phase .timer { float: right; font-variant-numeric: tabular-nums; font-size: 22px; color: #9aa3ad; }
+    .read { margin-top: 10px; font-size: 18px; line-height: 1.6; color: #cfd6de; }
+    .cue { font-size: 56px; font-weight: 800; letter-spacing: 2px; margin-top: 8px; min-height: 64px; }
+    .cue.cover { color: #ff6b5a; } .cue.open { color: #67d38a; }
+    #plot { width: 100%; height: 250px; background: #12151b; border: 1px solid #262b35; border-radius: 10px; }
+    .top { display: grid; grid-template-columns: 1fr 400px; gap: 14px; align-items: start; }
+    .cam { background: #171a21; border: 1px solid #262b35; border-radius: 10px; padding: 10px; display: grid; gap: 8px; }
+    #preview { width: 100%; aspect-ratio: 16 / 9; background: #0b0d11; border-radius: 6px; display: block; }
+    .cam small { font-size: 13px; color: #9aa3ad; line-height: 1.4; }
+    .valid { font-size: 18px; font-weight: 700; padding: 8px 12px; border-radius: 6px; background: #262b35; }
+    .valid.ok { background: #1d3b27; color: #8ee6a8; } .valid.bad { background: #43231f; color: #ffb4a8; }
+    .legend { font-size: 13px; color: #9aa3ad; display: flex; gap: 18px; }
+    .sw { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-right: 6px; }
+    .controls { display: flex; gap: 10px; }
+    button { font: inherit; font-size: 15px; padding: 9px 18px; border-radius: 8px; border: 1px solid #353b48; background: #1f2430; color: #e6e6e6; cursor: pointer; }
+    button.primary { background: #3b6df0; border-color: #3b6df0; }
+    button:disabled { opacity: .6; cursor: default; }
+    .warn { color: #ffb454; }
+    .keys { font-size: 13px; color: #9aa3ad; }
+    kbd { background: #262b35; border-radius: 4px; padding: 1px 6px; color: #e6e6e6; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Phép thử tín hiệu thở · SmartSpectra 3.5.0</h1>
+    <div class="status">
+      <span>Trạng thái SDK: <b id="st-status">chưa chạy</b></span>
+      <span>Khung hình/giây: <b id="st-fps">–</b></span>
+      <span>Mẫu ngực/giây: <b id="st-rate">–</b></span>
+      <span>Kiểm tra: <b id="st-valid">–</b></span>
+      <span>Insight: <b id="st-insight">0</b></span>
+    </div>
+  </header>
+
+  <div class="top">
+  <section class="phase">
+    <span class="timer" id="ph-timer"></span>
+    <h2 id="ph-title">Sẵn sàng</h2>
+    <p id="ph-body">Bấm <b>Bắt đầu</b> để bật camera. Pha 0 giúp bạn căn khung hình: các pha đo chỉ bắt đầu khi ô bên phải báo OK liên tục 5 giây. Sau đó app tự chuyển pha trong khoảng 4 phút.</p>
+    <div class="read" id="ph-read"></div>
+    <div class="cue" id="ph-cue"></div>
+  </section>
+  <aside class="cam">
+    <canvas id="preview" width="320" height="180"></canvas>
+    <div class="valid" id="ph-valid">Camera chưa bật</div>
+    <small>Khung hình phải thấy từ đỉnh đầu xuống tới giữa ngực, tốt nhất tới bụng. Laptop: ngả màn hình ra sau và lùi ghế.</small>
+  </aside>
+  </div>
+
+  <canvas id="plot" width="2400" height="720"></canvas>
+  <div class="legend">
+    <span><span class="sw" style="background:#5aa9ff"></span>Ngực (upperTrace)</span>
+    <span><span class="sw" style="background:#ffb454"></span>Bụng (lowerTrace)</span>
+    <span><span class="sw" style="background:#2f5f3a"></span>Đang giữ Space (hít vào)</span>
+    <span><span class="sw" style="background:#5a2f2f"></span>Đang giữ C (che camera)</span>
+    <span><span class="sw" style="background:#c678dd"></span>R (xoay vai)</span>
+    <span>Đường xám mảnh: mẫu chưa ổn định</span>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="btn-start">Bắt đầu</button>
+    <button id="btn-insight">Thử insight (3 phiên × 35 giây)</button>
+    <button id="btn-skip" disabled>Sang pha tiếp</button>
+    <button id="btn-stop" disabled>Dừng và lưu</button>
+  </div>
+  <div class="keys">Phím: <kbd>Space</kbd> giữ khi hít vào · <kbd>R</kbd> mỗi lần xoay vai · <kbd>C</kbd> giữ khi che camera. Kết quả lưu ở <span id="run-dir">spike/runs/</span></div>
+</main>
+<script src="renderer.js"></script>
+</body>
+</html>

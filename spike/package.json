@@ -1,0 +1,15 @@
+{
+  "name": "presage-signal-spike",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Throwaway probe: is the SmartSpectra breathing signal fast and clean enough on this webcam?",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "analyze": "node analyze.js"
+  },
+  "dependencies": {
+    "@smartspectra/node-sdk": "3.5.0",
+    "electron": "43.8.1"
+  }
+}
