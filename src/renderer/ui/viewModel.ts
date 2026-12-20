@@ -18,6 +18,8 @@ export type Mode = 'idle' | 'live' | 'sample-run' | 'playback' | 'final';
 export interface LaneView {
   id: number; key: number; label: string; source: 'live' | 'sample'; slot: 'a' | 'b' | null; onAir: boolean;
   wind: Float32Array; reasons: Uint8Array; upToS: number | null; fromS: number; notes: string[]; kept: boolean;
+  /** Second line under the live lane's name: live, playback, or the punch window. */
+  sub?: string;
 }
 
 export interface LogRow { label: string; calibration: string; lightPct: number; insights: number }
@@ -32,6 +34,8 @@ export interface ViewModel {
   lamp: { sign: 'CAMERA OFF' | 'QUIET ON SET'; lit: boolean; why: string };
   playbackTag: boolean;
   sceneTag: string | null;
+  /** The (i) consent card can open only between takes. */
+  infoAllowed: boolean;
   sceneSay: { big: string; small: string } | null;
   sceneS: number | null;
   wind: number;
@@ -95,7 +99,8 @@ function lanesOf(s: StudioState): LaneView[] {
     id: t.id, key: i + 1, label: t.label, source: t.source,
     slot: s.a === t.id ? 'a' : s.b === t.id ? 'b' : null,
     onAir: t.id === air, wind: t.wind, reasons: t.reasons, upToS: null, fromS: 0,
-    notes: takeNotes(t), kept: s.kept === t.id,
+    notes: takeNotes(t).filter((n) => !/calibrat/i.test(n)), // calibration has its own column in the log
+    kept: s.kept === t.id,
   }));
 }
 
@@ -120,7 +125,9 @@ export function buildView(input: BuildInput): ViewModel {
     ? {
       on: true, title: 'Camera on',
       line: phase === 'opening' ? 'Finding you' : f!.gate.reason === 'no-signal' ? 'Looking for your chest again' : 'Reading your chest',
-      preview: live!.preview, hint: validationHint(f!.gate.validation),
+      // main stops previews 7 s into running; the last frame must not sit there frozen through the scene
+      preview: phase === 'opening' || phase === 'calibrating' || phase === 'countdown' ? live!.preview : null,
+      hint: validationHint(f!.gate.validation),
     }
     : {
       on: false, title: 'Camera off', preview: null, hint: null,
@@ -131,10 +138,10 @@ export function buildView(input: BuildInput): ViewModel {
   // The lamp: red only while a take performs with the gate closed (never in the count-in or playback).
   const lit = !!f && phase === 'performing' && f.gate.state !== 'ok';
   const lamp: ViewModel['lamp'] = !live || error
-    ? { sign: 'CAMERA OFF', lit: false, why: 'Lights if you move or talk' }
+    ? { sign: 'CAMERA OFF', lit: false, why: 'Lights on movement or talk' }
     : lit
       ? { sign: 'QUIET ON SET', lit: true, why: `ON · ${lightWhy(REASON_OF_GATE[f!.gate.reason], f!.gate.validation)}` }
-      : { sign: 'QUIET ON SET', lit: false, why: 'Light off' };
+      : { sign: 'QUIET ON SET', lit: false, why: live.mode === 'sample-run' ? 'Sample · light off' : 'Camera on · light off' };
 
   const sceneS = f ? f.sceneS : mode === 'playback' || mode === 'final' ? play.s : null;
   const wind = f ? f.wind : air && (mode === 'playback' || mode === 'final') ? windAt(air, play.s) : 0;
@@ -155,7 +162,9 @@ export function buildView(input: BuildInput): ViewModel {
   const liveLaneOnly = !!live;
   if (live) {
     lanes = [{
-      id: live.take.id, key: 0, label: live.mode === 'sample-run' && !live.punch ? `${live.take.label}, sample` : live.take.label,
+      id: live.take.id, key: 0,
+      label: live.punch ? air?.label ?? live.take.label : live.mode === 'sample-run' ? `${live.take.label}, sample` : live.take.label,
+      sub: live.punch ? `punch ${live.punch.fromS}–${live.punch.toS}\u00a0s` : live.take.source === 'sample' ? 'playback' : 'live',
       source: live.take.source, slot: null, onAir: true, wind: live.take.wind, reasons: live.take.reasons,
       upToS: f!.sceneS ?? (phase === 'done' ? TAKE.durationS : live.punch?.fromS ?? 0), fromS: live.punch?.fromS ?? 0,
       notes: [], kept: false,
@@ -184,12 +193,13 @@ export function buildView(input: BuildInput): ViewModel {
 
   return {
     screen: s.screen,
+    infoAllowed: !live,
     consent: s.consent,
     mode, phase, phaseLeftMs, camera, lamp,
-    playbackTag: mode === 'sample-run' || ((mode === 'playback' || mode === 'final') && air?.source === 'sample'),
-    sceneTag: mode === 'live' ? (live!.punch ? `Punch-in on ${air?.label ?? 'the take'}` : 'Live take')
+    playbackTag: !error && (mode === 'sample-run' || ((mode === 'playback' || mode === 'final') && air?.source === 'sample')),
+    sceneTag: mode === 'live' ? (phase !== 'performing' ? null : live!.punch ? `Punch-in on ${air?.label ?? 'the take'} · ${live!.punch.fromS.toFixed(1)}–${live!.punch.toS.toFixed(1)} s` : 'Live take')
       : mode === 'sample-run' ? null
-        : mode === 'playback' ? (input.play.playing ? `Playing ${air!.label}` : `${air!.label} on air`)
+        : mode === 'playback' ? (input.play.playing ? `Playing ${air!.label}` : `${air!.label} cued`)
           : null,
     sceneSay: mode === 'idle' ? { big: 'This scene has no wind yet', small: 'Breathe out, silently, and the sail fills.' }
       : phase === 'opening' ? { big: 'Find your frame', small: 'The scene waits for calibration and a 3 s count-in.' } : null,

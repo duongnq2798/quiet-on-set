@@ -143,6 +143,36 @@ describe('TakeSession', () => {
     expect(k.statuses().at(-1)).toEqual({ phase: 'opening' });
   });
 
+  it('a stop while a start waits on teardown cancels that start: no camera opens', async () => {
+    const { factory, made } = fakeFactory();
+    const k = sink();
+    const t = new TakeSession(factory, k.s, 'key');
+    await t.start();
+    let release!: () => void;
+    made[0].stopGate = new Promise<void>((r) => (release = r));
+    const stopping = t.stop();
+    const starting = t.start();
+    const stoppingAgain = t.stop(); // Esc pressed while the new take still waits
+    await flush();
+    release();
+    await stopping;
+    await stoppingAgain;
+    expect(await starting).toBe(false);
+    expect(made).toHaveLength(1);
+    expect(t.busy).toBe(false);
+  });
+
+  it('never forwards the API key inside an SDK error message', async () => {
+    const { factory, made } = fakeFactory();
+    const k = sink();
+    await new TakeSession(factory, k.s, 'sekrit-key-123').start();
+    made[0].emit('error', 8, 'auth failed for key sekrit-key-123 (retry)', false);
+    await flush();
+    const last = k.statuses().at(-1) as { detail?: string };
+    expect(last.detail).not.toContain('sekrit-key-123');
+    expect(last.detail).toContain('auth failed for key');
+  });
+
   it('is busy until teardown has finished', async () => {
     const { factory, made } = fakeFactory();
     const t = new TakeSession(factory, sink().s, 'key');

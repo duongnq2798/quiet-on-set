@@ -17,7 +17,7 @@ export class Screen {
   private readonly transport = new Transport();
   private readonly overlays = new Overlays();
   private readonly scene = new SceneView(byId('scene'));
-  private readonly announcer = new Announcer();
+  private readonly announcer = new Announcer(byId('announcer'));
   private readonly reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
   constructor(actions: CueSheetActions) {

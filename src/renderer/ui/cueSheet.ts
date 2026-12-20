@@ -25,6 +25,9 @@ function windPath(wind: Float32Array, from: number, upTo: number): { area: strin
   return { area: `${line}L${upTo - 1},100L${from},100Z`, line };
 }
 
+/** 12 → "12", 6.5 → "6.5": short cue times so neighbouring cues never read as one range. */
+const secs = (x: number): string => (Number.isInteger(x) ? String(x) : x.toFixed(1));
+
 export class CueSheet {
   private readonly cues = byId('cues');
   private readonly ruler = byId('ruler');
@@ -43,7 +46,7 @@ export class CueSheet {
       const b = el('button', `cue${c.toS !== undefined ? ' cue-range' : ''}`);
       b.type = 'button';
       b.id = `cue-${c.id}`;
-      b.append(el('b', '', c.label), el('span', 'cue-t mono', c.toS !== undefined ? `${c.atS.toFixed(1)} to ${c.toS.toFixed(1)} s` : `${c.atS.toFixed(1)} s`));
+      b.append(el('b', '', c.label), el('span', 'cue-t mono', c.toS !== undefined ? `${secs(c.atS)}–${secs(c.toS)}\u00a0s` : `${secs(c.atS)}\u00a0s`));
       if (c.toS === undefined) b.style.left = pct(c.atS);
       b.addEventListener('click', () => this.act.cue(b.getAttribute('aria-pressed') === 'true' ? null : c.id));
       this.cues.append(b);
@@ -135,7 +138,7 @@ export class CueSheet {
     if (l.slot) name.append(el('span', 'slot', l.slot.toUpperCase()));
     if (l.kept) name.append(el('span', 'kept-mark', 'Kept'));
     lab.append(name);
-    if (l.upToS !== null) lab.append(el('span', 'lane-sub', l.source === 'sample' ? 'playback' : 'live'));
+    if (l.upToS !== null) lab.append(el('span', 'lane-sub', l.sub ?? (l.source === 'sample' ? 'playback' : 'live')));
 
     const track = el('div', 'lane-track');
     track.setAttribute('role', 'img');

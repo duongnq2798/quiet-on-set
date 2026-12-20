@@ -1,7 +1,7 @@
 // Everything the studio remembers between frames. Pure: (state, action) → state.
 import type { Take } from '../take/take';
 
-export const STUDIO = { maxTakes: 4, undoMs: 5000 } as const;
+export const STUDIO = { maxTakes: 4, undoMs: 5000, deleteAllMinMs: 600, deleteAllArmMs: 3000 } as const;
 export type Slot = 'a' | 'b';
 
 export interface StudioState {
@@ -22,7 +22,8 @@ export type StudioAction =
   | { type: 'slot'; slot: Slot } | { type: 'select'; id: number }
   | { type: 'cue'; cue: string | null }
   | { type: 'keep'; id: number } | { type: 'leave-final' }
-  | { type: 'delete'; id: number; now: number } | { type: 'undo' } | { type: 'tick'; now: number } | { type: 'delete-all' };
+  | { type: 'delete'; id: number; now: number } | { type: 'undo' } | { type: 'tick'; now: number } | { type: 'delete-all' }
+  | { type: 'run-start' };
 
 export type Allowed = { ok: true } | { ok: false; why: string };
 export interface StudioEnv { hasKey: boolean; busy: boolean }
@@ -47,7 +48,11 @@ function repair(s: StudioState): StudioState {
   return next;
 }
 
+const LOCKED_IN_FINAL = new Set<StudioAction['type']>(['select', 'slot', 'delete', 'delete-all', 'undo']);
+
 export function reduce(s: StudioState, a: StudioAction): StudioState {
+  // The final cut plays the kept take: nothing may change which take that is while it shows.
+  if (s.screen === 'final' && LOCKED_IN_FINAL.has(a.type)) return s;
   switch (a.type) {
     case 'allow': return { ...s, consent: 'allowed', screen: 'studio' };
     case 'decline': return { ...s, consent: 'declined', screen: 'studio' };
@@ -83,13 +88,17 @@ export function reduce(s: StudioState, a: StudioAction): StudioState {
       return repair({ ...s, takes, undo: null });
     }
     case 'tick': return s.undo && a.now - s.undo.at >= STUDIO.undoMs ? { ...s, undo: null } : s;
+    case 'run-start': return s.undo ? { ...s, undo: null } : s; // an undo landing mid-run could push the new take out
     case 'delete-all': return { ...s, takes: [], a: null, b: null, onAir: 'b', kept: null, punchCue: null, undo: null };
   }
 }
 
 const LIMIT = 'Four takes is the limit. Delete one to record another.';
 
+const FINAL_FIRST = 'Leave the final cut first.';
+
 export function canRecord(s: StudioState, env: StudioEnv): Allowed {
+  if (s.screen === 'final') return { ok: false, why: FINAL_FIRST };
   if (s.consent !== 'allowed') return { ok: false, why: 'Camera not allowed. Open the consent card (i) to change that.' };
   if (!env.hasKey) return { ok: false, why: 'No API key. Add PRESAGE_API_KEY to .env, or play the sample.' };
   if (env.busy) return { ok: false, why: 'A take is running.' };
@@ -98,6 +107,7 @@ export function canRecord(s: StudioState, env: StudioEnv): Allowed {
 }
 
 export function canSample(s: StudioState, env: StudioEnv): Allowed {
+  if (s.screen === 'final') return { ok: false, why: FINAL_FIRST };
   if (env.busy) return { ok: false, why: 'A take is running.' };
   if (s.takes.length >= STUDIO.maxTakes) return { ok: false, why: LIMIT };
   return { ok: true };
@@ -108,4 +118,10 @@ export function canPunch(s: StudioState, env: StudioEnv): Allowed {
   if (!take) return { ok: false, why: 'Pick a take first.' };
   if (!s.punchCue) return { ok: false, why: 'Pick a cue to punch in on.' };
   return take.source === 'sample' ? canSample(s, env) : canRecord(s, env);
+}
+
+/** Delete all is two presses: the second must come 600 ms to 3 s after the first (not a double-click, not a held Enter). */
+export function deleteAllStep(armedAt: number | null, now: number): 'arm' | 'ignore' | 'confirm' {
+  if (armedAt === null || now - armedAt > STUDIO.deleteAllArmMs) return 'arm';
+  return now - armedAt < STUDIO.deleteAllMinMs ? 'ignore' : 'confirm';
 }

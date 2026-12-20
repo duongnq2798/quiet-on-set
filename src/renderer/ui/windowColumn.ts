@@ -30,6 +30,8 @@ export class WindowColumn {
   private readonly consent = byId('consent');
   private readonly consentClose = byId('consent-close');
   private readonly kept = byId('kept');
+  private readonly keptTitle = byId('kept-title');
+  private readonly consentOpen = byId<HTMLButtonElement>('consent-open');
   private readonly keptEmpty = byId('kept-empty');
   private readonly keptFacts = byId('kept-facts');
   private readonly kCount = byId('k-count');
@@ -38,6 +40,7 @@ export class WindowColumn {
   private readonly kIns = byId('k-ins');
   private readonly numbers = byId('numbers');
   private readonly nums = byId('nums');
+  private readonly numsFig = this.nums.parentElement as HTMLElement; // the flexible figure: nums + caption
   private readonly numsCap = byId('nums-cap');
   private readonly log = byId('log');
   private readonly logBody = byId('log-body');
@@ -48,6 +51,25 @@ export class WindowColumn {
   private lastNums: Float32Array | null = null;
   private lastNumsReasons = '';
   private lastLog = '';
+  private readonly numsFit = new ResizeObserver(() => this.fitNums());
+
+  constructor() {
+    this.numsFit.observe(this.numsFig);
+    this.numsFit.observe(this.numsCap);
+  }
+
+  /** Show the number window in whole rows (at most 8); under 2 rows it hides and the caption stays. */
+  private fitNums(): void {
+    const cs = getComputedStyle(this.nums);
+    const first = this.nums.firstElementChild as HTMLElement | null;
+    const row = first?.offsetHeight || parseFloat(cs.lineHeight) || 19;
+    const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    const gap = parseFloat(getComputedStyle(this.numsFig).rowGap) || 0;
+    const room = this.numsFig.clientHeight - this.numsCap.offsetHeight - gap - pad;
+    const rows = Math.min(8, Math.floor(room / row));
+    setAttr(this.nums, 'data-fit', rows < 2 ? 'none' : String(rows));
+    this.nums.style.height = rows < 2 ? '' : `${rows * row + pad}px`;
+  }
 
   render(vm: ViewModel, ui: ColumnUi): void {
     const live = vm.mode === 'live' || vm.mode === 'sample-run';
@@ -62,12 +84,13 @@ export class WindowColumn {
     show(this.sdk, !!vm.camera.hint);
     if (vm.camera.hint) setText(this.sdkText, vm.camera.hint);
 
-    const trace = vm.trace && vm.trace.length > 1 ? vm.trace : null;
+    // Under 1 s of data the line is a stub jammed at the right edge: wait for a readable trace.
+    const trace = vm.trace && vm.trace.length > 1 && vm.trace[vm.trace.length - 1].tMs - vm.trace[0].tMs >= 1000 ? vm.trace : null;
     show(this.trace, !!trace && (vm.phase === 'performing' || vm.phase === 'countdown' || vm.phase === 'calibrating'));
     if (trace) this.drawTrace(trace);
     setText(this.traceCap, vm.mode === 'sample-run'
-      ? 'Chest trace from the sample recording, 30 a second. Only this is used.'
-      : 'Chest trace from SmartSpectra, 30 a second. Only this is used.');
+      ? 'Chest trace from the sample, 30 a second'
+      : 'Chest trace from SmartSpectra, 30 a second');
 
     show(this.camStop, live);
     if (vm.mode === 'sample-run') {
@@ -87,6 +110,8 @@ export class WindowColumn {
     show(this.consentClose, vm.consent !== 'unasked');
 
     show(this.kept, live);
+    setText(this.keptTitle, vm.mode === 'sample-run' ? 'Sample so far' : 'Kept so far');
+    this.consentOpen.disabled = !vm.infoAllowed;
     if (vm.kept) {
       const started = vm.phase === 'performing' || vm.kept.written > 0;
       show(this.keptEmpty, !started);
@@ -123,11 +148,14 @@ export class WindowColumn {
     let lo = Infinity, hi = -Infinity;
     for (const s of trace) { lo = Math.min(lo, s.chest); hi = Math.max(hi, s.chest); }
     const span = hi - lo || 1;
-    const t0 = last - 10_000;
+    // The last 10 s, or all of it while there is less: the line always starts at the left edge.
+    const t0 = Math.max(trace[0].tMs, last - 10_000);
+    const width = Math.max(1, last - t0);
     let d = '';
     for (let i = 0; i < trace.length; i++) {
       const s = trace[i];
-      d += `${i ? 'L' : 'M'}${(((s.tMs - t0) / 10_000) * 300).toFixed(1)},${(56 - ((s.chest - lo) / span) * 52).toFixed(1)}`;
+      if (s.tMs < t0) continue;
+      d += `${d ? 'L' : 'M'}${(((s.tMs - t0) / width) * 300).toFixed(1)},${(56 - ((s.chest - lo) / span) * 52).toFixed(1)}`;
     }
     this.traceLine.setAttribute('d', d);
   }
@@ -157,6 +185,7 @@ export class WindowColumn {
         rows.push(row);
       }
       this.nums.replaceChildren(...rows);
+      this.fitNums();
     }
     setText(this.numsCap, n.litS > 0
       ? `${n.label}: ${TAKE.frames} wind values and the ${n.litS.toFixed(1)} s the light was on. In memory only.`

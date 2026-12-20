@@ -10,7 +10,7 @@ export const ERRORS: Record<TakeErrorKind, ErrorCopy> = {
   network: { title: 'Could not reach Presage', hint: 'The SDK checks the key online before each take. Check the connection, then try again.', action: 'retry' },
   camera: { title: 'Camera unavailable', hint: 'Close other apps using it. In Windows Settings › Privacy & security › Camera, allow desktop apps.', action: 'retry' },
   'start-timeout': { title: 'The camera did not start within 30 s', hint: 'Sit so your face and chest are in view, then try again.', action: 'retry' },
-  sdk: { title: 'The take stopped with an error', hint: 'Try again.', action: 'retry' },
+  sdk: { title: 'The take stopped with an error', hint: 'SmartSpectra stopped reading. Check the camera view, then record again.', action: 'retry' },
 };
 
 /** SmartSpectra validation codes, as the hint the person can act on. */

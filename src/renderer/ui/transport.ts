@@ -64,8 +64,9 @@ export class Transport {
     if (ws !== this.lastW) {
       this.lastW = ws;
       this.meter.style.setProperty('--w', (w / 1.2).toFixed(3));
-      setText(this.windVal, ws);
+      // A bar, not a number: the scene's wind, never a reading of how strongly you breathe.
       setAttr(this.windVal, 'aria-valuenow', ws);
+      setAttr(this.windVal, 'aria-valuetext', w < 0.01 ? 'no wind' : `scene wind ${Math.round((w / 1.2) * 100)}%`);
     }
   }
 }

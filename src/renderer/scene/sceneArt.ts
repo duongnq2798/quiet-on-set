@@ -133,7 +133,7 @@ function draw() {
     .map(([x, y, l], i) => `<line class="s-streak" data-i="${i}" x1="${x}" y1="${y}" x2="${f(x + l)}" y2="${y}"/>`).join('');
 
   const open = (cls: string, extra = 'aria-hidden="true"') =>
-    `<svg class="scene-svg ${cls}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" ${extra} focusable="false">`;
+    `<svg class="scene-svg ${cls}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" ${extra} focusable="false">`;
   const back = `${open('scene-back', 'role="img" aria-labelledby="scene-title scene-desc"')}
   <desc id="scene-desc">Cut-paper harbour: a paper boat by the pier, a buoy with a bell, houses and a lighthouse on the headlands. The sail fills and streaks run on the water only when the take has wind.</desc>
   <defs><linearGradient id="sky-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="st-sky"/><stop offset="0.55" class="st-sky-low"/></linearGradient></defs>

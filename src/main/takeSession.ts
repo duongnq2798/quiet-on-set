@@ -59,6 +59,8 @@ export class TakeSession {
   private lastPreviewAt = -Infinity;
   private insightCount = 0;
   private starting = false;
+  /** Bumped by every stop(): a start() that was waiting on teardown gives up if it changed. */
+  private generation = 0;
 
   constructor(private readonly factory: SdkFactory, private readonly sink: TakeSink, private readonly apiKey: string | null) {}
 
@@ -79,13 +81,14 @@ export class TakeSession {
   async start(): Promise<boolean> {
     if (this.sdk || this.starting) return false;
     if (this.teardown) {
+      const gen = this.generation;
       this.starting = true;
       try {
         await this.teardown;
       } finally {
         this.starting = false;
       }
-      if (this.sdk) return false;
+      if (this.sdk || this.generation !== gen) return false; // stopped while waiting: never open the camera
     }
     if (!this.apiKey) {
       this.sink.status({ phase: 'error', errorKind: 'no-key' });
@@ -100,7 +103,7 @@ export class TakeSession {
       sdk = this.factory.create(this.apiKey);
     } catch (e) {
       const err = e as { code?: unknown; message?: string };
-      this.sink.status({ phase: 'error', errorKind: errorKindFor(err.code), detail: err.message ?? String(e) });
+      this.sink.status({ phase: 'error', errorKind: errorKindFor(err.code), detail: this.redact(err.message ?? String(e)) });
       return false;
     }
     this.sdk = sdk;
@@ -114,7 +117,7 @@ export class TakeSession {
     } catch (e) {
       // Report now, before start() resolves, so the renderer still has the take open to show it.
       const err = e as { code?: unknown; message?: string };
-      this.sink.status({ phase: 'error', errorKind: errorKindFor(err.code), detail: err.message ?? String(e) });
+      this.sink.status({ phase: 'error', errorKind: errorKindFor(err.code), detail: this.redact(err.message ?? String(e)) });
       void this.tearDown();
       return false;
     }
@@ -127,6 +130,7 @@ export class TakeSession {
 
   /** Stop the camera now. Safe to call repeatedly and concurrently. */
   async stop(): Promise<void> {
+    this.generation++;
     if (!this.sdk) {
       await this.teardown;
       return;
@@ -159,7 +163,7 @@ export class TakeSession {
       this.sink.insights(this.insightCount); // the content is never read or forwarded
     });
     sdk.on('error', (code: number, message: string) => {
-      if (live()) void this.fail(errorKindFor(code), message);
+      if (live()) void this.fail(errorKindFor(code), this.redact(String(message)));
     });
     sdk.on('videoOutput', (buf: Uint8Array, w: number, h: number, stride: number, fmt: number) => {
       if (!live()) return;
@@ -170,6 +174,12 @@ export class TakeSession {
       const frame = previewFrame(buf, w, h, stride, fmt, SESSION.previewWidth);
       if (frame) this.sink.preview(frame);
     });
+  }
+
+  /** SDK text is opaque native output: make sure it can never carry the key to the renderer. */
+  private redact(message: string): string {
+    // Real keys are 40 chars; a short test key would match ordinary words.
+    return this.apiKey && this.apiKey.length >= 8 ? message.split(this.apiKey).join('[key]') : message;
   }
 
   private async fail(kind: TakeErrorKind, detail?: string): Promise<void> {

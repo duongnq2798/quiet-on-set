@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canPunch, canRecord, initialStudio, onAirId, reduce, STUDIO, type StudioState } from '../../src/renderer/studio/studio';
+import { canPunch, canRecord, canSample, deleteAllStep, initialStudio, onAirId, reduce, STUDIO, type StudioState } from '../../src/renderer/studio/studio';
 import { createTake } from '../../src/renderer/take/take';
 
 const t = (id: number, source: 'live' | 'sample' = 'live') => createTake(id, `Take ${id}`, source);
@@ -79,5 +79,34 @@ describe('studio', () => {
   it('delete all empties everything', () => {
     const s = run(initialStudio(), { type: 'allow' }, { type: 'add', take: t(1) }, { type: 'delete-all' });
     expect([s.takes.length, s.a, s.b, s.kept, s.undo]).toEqual([0, null, null, null, null]);
+  });
+
+  it('starting a run clears a pending undo, so a later Undo cannot push out the new take', () => {
+    const four = run(initialStudio(), { type: 'allow' }, { type: 'add', take: t(1) }, { type: 'add', take: t(2) }, { type: 'add', take: t(3) }, { type: 'add', take: t(4) });
+    const s = run(four, { type: 'delete', id: 2, now: 0 }, { type: 'run-start' });
+    expect(s.undo).toBeNull();
+    const after = run(s, { type: 'undo' }, { type: 'add', take: t(5) });
+    expect(after.takes.map((x) => x.id)).toEqual([1, 3, 4, 5]);
+  });
+
+  it('nothing records or plays the sample from the final cut', () => {
+    const s = run(initialStudio(), { type: 'allow' }, { type: 'add', take: t(1) }, { type: 'keep', id: 1 });
+    expect(s.screen).toBe('final');
+    expect(canRecord(s, env)).toEqual({ ok: false, why: 'Leave the final cut first.' });
+    expect(canSample(s, env)).toEqual({ ok: false, why: 'Leave the final cut first.' });
+  });
+
+  it('delete all needs a second press at least 600 ms after the first, within 3 s', () => {
+    expect(deleteAllStep(null, 1000)).toBe('arm');
+    expect(deleteAllStep(1000, 1200)).toBe('ignore'); // a double-click or a held Enter
+    expect(deleteAllStep(1000, 1700)).toBe('confirm');
+    expect(deleteAllStep(1000, 4100)).toBe('arm'); // expired
+  });
+
+  it('the final cut is locked: no select, slot change, delete or delete-all while it plays', () => {
+    const s = run(initialStudio(), { type: 'allow' }, { type: 'add', take: t(1) }, { type: 'add', take: t(2) }, { type: 'keep', id: 2 });
+    expect(s.screen).toBe('final');
+    const after = run(s, { type: 'select', id: 1 }, { type: 'slot', slot: 'a' }, { type: 'delete', id: 2, now: 0 }, { type: 'delete-all' });
+    expect(after).toBe(s);
   });
 });

@@ -56,7 +56,7 @@ export class Overlays {
     if (vm.phase === 'countdown') setText(this.slateN, String(Math.min(3, Math.max(1, Math.ceil(vm.phaseLeftMs / 1000)))));
 
     show(this.final, vm.screen === 'final');
-    if (vm.finalTitle) setText(this.finalTitle, vm.finalTitle);
+    setText(this.finalTitle, vm.finalTitle ?? '');
 
     show(this.err, !!vm.error);
     if (vm.error) {

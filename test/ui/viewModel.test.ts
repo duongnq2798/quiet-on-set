@@ -88,7 +88,7 @@ describe('buildView', () => {
   it('the scene tag says Playing only while the clock runs', () => {
     const s = reduce(allowed(), { type: 'add', take: createTake(1, 'Take 1', 'live') });
     expect(buildView(input({ studio: s, play: { s: 5, playing: true } })).sceneTag).toBe('Playing Take 1');
-    expect(buildView(input({ studio: s, play: { s: 5, playing: false } })).sceneTag).toBe('Take 1 on air');
+    expect(buildView(input({ studio: s, play: { s: 5, playing: false } })).sceneTag).toBe('Take 1 cued');
   });
 
   it('an error while a take was running says it was discarded and turns the lamp off', () => {
@@ -109,5 +109,50 @@ describe('buildView', () => {
       { type: 'delete', id: 2, now: 1000 });
     const vm = buildView(input({ studio: s, now: 2000 }));
     expect(vm.undo).toEqual({ label: 'Take 2 deleted', leftMs: 4000 });
+  });
+
+  it('the mirrored preview shows only before the scene; a frozen frame never sits there for 20 s', () => {
+    const pv = { w: 2, h: 2, rgba: new Uint8Array(16) };
+    const at = (phase: RunnerFrame['phase'], sceneS: number | null) =>
+      buildView(input({ studio: allowed(), live: { ...live('live', frame(phase, { sceneS })), preview: pv } })).camera.preview;
+    expect(at('opening', null)).toBe(pv);
+    expect(at('countdown', null)).toBe(pv);
+    expect(at('performing', 3)).toBeNull();
+  });
+
+  it('a dark lamp says whose it is; red is only for the lit lamp', () => {
+    const vm = buildView(input({ studio: allowed(), live: live('live', frame('performing', { sceneS: 3 })) }));
+    expect(vm.lamp).toEqual({ sign: 'QUIET ON SET', lit: false, why: 'Camera on · light off' });
+    const smp = buildView(input({ studio: studio({ type: 'decline' }), live: live('sample-run', frame('performing', { sceneS: 3 }), 'sample') }));
+    expect(smp.lamp.why).toBe('Sample · light off');
+  });
+
+  it('consent cannot be reopened while a take runs', () => {
+    expect(buildView(input({ studio: allowed(), live: live('live', frame('calibrating')) })).infoAllowed).toBe(false);
+    expect(buildView(input({ studio: allowed() })).infoAllowed).toBe(true);
+  });
+
+  it('the Live take tag waits for the scene, and a punch-in names its window', () => {
+    expect(buildView(input({ studio: allowed(), live: live('live', frame('countdown')) })).sceneTag).toBeNull();
+    const base = createTake(1, 'Take 1', 'live');
+    const s = reduce(reduce(allowed(), { type: 'add', take: base }), { type: 'cue', cue: 'sail' });
+    const vm = buildView(input({ studio: s, live: { ...live('live', frame('performing', { sceneS: 5 })), punch: { fromS: 4, toS: 8 } } }));
+    expect(vm.sceneTag).toBe('Punch-in on Take 1 · 4.0–8.0 s');
+    expect(vm.lanes[0].label).toBe('Take 1');
+    expect(vm.lanes[0].sub).toBe('punch 4–8\u00a0s');
+  });
+
+  it('lane notes leave calibration to the log column', () => {
+    const t = createTake(1, 'Take 1', 'live');
+    t.calibration = { polarity: 1, scale: 1, confident: false };
+    const vm = buildView(input({ studio: reduce(allowed(), { type: 'add', take: t }) }));
+    expect(vm.lanes[0].notes.join(' ')).not.toMatch(/calibrat/i);
+    expect(vm.log[0].calibration).toBe('Default');
+  });
+
+  it('the playback tag steps aside while an error tag covers the scene', () => {
+    const s = reduce(studio({ type: 'decline' }), { type: 'add', take: createTake(1, 'Take 1', 'sample') });
+    expect(buildView(input({ studio: s })).playbackTag).toBe(true);
+    expect(buildView(input({ studio: s, error: { kind: 'camera', detail: null, discarded: false } })).playbackTag).toBe(false);
   });
 });

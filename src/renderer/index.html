@@ -58,7 +58,7 @@
 
       <figure class="trace" id="trace" hidden>
         <svg viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path id="trace-line" class="trace-line" d=""/></svg>
-        <figcaption id="trace-cap">Chest trace from SmartSpectra, 30 a second. Only this is used.</figcaption>
+        <figcaption id="trace-cap">Chest trace from SmartSpectra, 30 a second</figcaption>
       </figure>
 
       <div class="cam-actions" id="cam-stop" hidden>
@@ -76,13 +76,13 @@
     <section class="consent" id="consent" aria-labelledby="consent-title" hidden>
       <div class="consent-head">
         <h2 class="side-title" id="consent-title">Before the camera opens</h2>
-        <button type="button" class="btn btn-quiet btn-small" id="consent-close" aria-keyshortcuts="Escape" hidden>Close <kbd>Esc</kbd></button>
+        <button type="button" class="btn btn-quiet btn-small" id="consent-close" aria-label="Close" aria-keyshortcuts="Escape" title="Close" hidden><kbd>Esc</kbd></button>
       </div>
       <ul class="terms">
-        <li><b>On only while you record.</b> Record turns it on. It turns itself off 34&nbsp;s after SmartSpectra starts reading, or after 30&nbsp;s if it cannot start. Stop or Esc turns it off at once.</li>
-        <li><b>Your video stays here.</b> SmartSpectra processes it on this computer. No video, no audio, no microphone.</li>
-        <li><b>What is kept:</b> the wind (600 numbers per take), where the light was on, and the take log. In memory only; closing the app deletes it.</li>
-        <li><b>Network.</b> The SDK checks the API key with Presage; telemetry is off. It also opens CloudFront connections on port 80 whose purpose we could not confirm.</li>
+        <li><b>On only while you record.</b> Record turns it on; it turns itself off 34&nbsp;s after SmartSpectra starts reading (30&nbsp;s if it cannot start). Stop or Esc turns it off at once.</li>
+        <li><b>Your video stays here.</b> SmartSpectra reads it on this computer. No recording, no microphone.</li>
+        <li><b>Kept:</b> the wind (600 numbers a take), where the light was on, and the take log, in memory only. Closing the app deletes it.</li>
+        <li><b>Network.</b> The SDK checks the key with Presage; telemetry is off. It also opens CloudFront connections on port 80 we could not explain. Takes stop before 35&nbsp;s, ahead of the SDK's LLM insights; any insight shows only as a count in the log.</li>
         <li><b>Not a medical device.</b> Nothing here measures or judges health.</li>
       </ul>
       <div class="consent-actions">
@@ -132,12 +132,11 @@
       <p class="timecode mono" id="timecode" aria-label="Scene time"><span id="tc-now">00.00</span><span class="tc-of"> / 20.00&nbsp;s</span></p>
       <div class="wind-meter" id="wind-meter">
         <span class="wm-label" id="wm-label">Wind</span>
-        <span class="wm-bar" aria-hidden="true"><span class="wm-fill" id="wm-fill"></span></span>
-        <span class="mono wm-val" id="wind-val" role="meter" aria-labelledby="wm-label" aria-valuemin="0" aria-valuemax="1.2" aria-valuenow="0">0.00</span>
+        <span class="wm-bar" id="wind-val" role="meter" aria-labelledby="wm-label" aria-valuemin="0" aria-valuemax="1.2" aria-valuenow="0" aria-valuetext="no wind"><span class="wm-fill" id="wm-fill"></span></span>
       </div>
       <div class="lamp" id="lamp" data-lit="false" data-sign="off">
         <span class="lamp-sign" id="lamp-sign">CAMERA OFF</span>
-        <span class="lamp-why" id="lamp-why">Lights if you move or talk</span>
+        <span class="lamp-why" id="lamp-why">Lights on movement or talk</span>
       </div>
     </header>
 
