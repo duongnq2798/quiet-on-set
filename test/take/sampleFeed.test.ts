@@ -29,4 +29,12 @@ describe('SampleFeed', () => {
     g.start(20_000);
     expect(g.poll(20_033).samples.map((s) => s.tMs)).toEqual([20_000, 20_033]);
   });
+
+  it('starts later in the recording with an offset, re-based to zero', () => {
+    const data = { samples: [{ tMs: 0, chest: 1 }, { tMs: 5000, chest: 2 }, { tMs: 6000, chest: 3 }], validation: [] };
+    const f = new SampleFeed(data, 0, 5000);
+    f.start(0);
+    expect(f.poll(1).samples).toEqual([{ tMs: 0, chest: 2 }]);
+    expect(f.poll(1001).samples).toEqual([{ tMs: 1000, chest: 3 }]);
+  });
 });
