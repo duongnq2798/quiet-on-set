@@ -137,6 +137,7 @@ const STATES: Record<string, () => State> = {
     return still(allowed({ type: 'add', take: a }, { type: 'add', take: b }, { type: 'add', take: copy(a, 3) }, { type: 'add', take: copy(b, 4) }), { play: { s: 10, playing: false } });
   },
   undo: () => ({ ...still(withTwo({ type: 'delete', id: 2, now: 0 })), now: 1500 }),
+  'declined-takes': () => still(run({ type: 'decline' }, { type: 'add', take: take1() }, { type: 'add', take: take2() }), { play: { s: 13.4, playing: false } }),
   'error-camera': () => still(allowed(), { error: err('camera', null, false) }),
   'error-no-key': () => still(allowed(), { env: { hasKey: false, busy: false }, error: err('no-key', null, false) }),
   'error-sdk-long': () => still(withTwo(), { error: err('sdk', LONG, true) }),

@@ -161,7 +161,8 @@ function finishRun(r: Run): void {
   play.s = 0;
   play.startS = 0;
   kick();
-  focusLaneOrRecord(added.id);
+  // After a take, Play has focus: Space listens back at once (a keycap would take Space as "select").
+  requestAnimationFrame(() => $btn('play').focus());
 }
 
 // ---------- final cut ----------

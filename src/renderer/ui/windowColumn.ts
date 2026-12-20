@@ -99,6 +99,7 @@ export class WindowColumn {
     }
 
     show(this.numbers, !live && vm.screen !== 'consent');
+    setAttr(this.numbers, 'data-takes', String(vm.log.length));
     this.renderNumbers(vm);
     this.renderLog(vm);
     show(this.deleteWrap, vm.log.length > 0);

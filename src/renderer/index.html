@@ -74,7 +74,10 @@
 
     <!-- consent: first, and again from (i) -->
     <section class="consent" id="consent" aria-labelledby="consent-title" hidden>
-      <h2 class="side-title" id="consent-title">Before the camera opens</h2>
+      <div class="consent-head">
+        <h2 class="side-title" id="consent-title">Before the camera opens</h2>
+        <button type="button" class="btn btn-quiet btn-small" id="consent-close" aria-keyshortcuts="Escape" hidden>Close <kbd>Esc</kbd></button>
+      </div>
       <ul class="terms">
         <li><b>On only while you record.</b> Record turns it on. It turns itself off 34&nbsp;s after SmartSpectra starts reading, or after 30&nbsp;s if it cannot start. Stop or Esc turns it off at once.</li>
         <li><b>Your video stays here.</b> SmartSpectra processes it on this computer. No video, no audio, no microphone.</li>
@@ -85,7 +88,6 @@
       <div class="consent-actions">
         <button type="button" class="btn btn-primary btn-lg" id="allow">Allow camera for takes</button>
         <button type="button" class="btn btn-lg" id="decline">No, play the sample</button>
-        <button type="button" class="btn btn-quiet btn-wide" id="consent-close" hidden>Back to the takes <kbd>Esc</kbd></button>
         <p class="fine">The sample is a real recording, labelled <span class="tag-playback">PLAYBACK · not a live signal</span></p>
       </div>
     </section>
@@ -133,7 +135,7 @@
         <span class="wm-bar" aria-hidden="true"><span class="wm-fill" id="wm-fill"></span></span>
         <span class="mono wm-val" id="wind-val" role="meter" aria-labelledby="wm-label" aria-valuemin="0" aria-valuemax="1.2" aria-valuenow="0">0.00</span>
       </div>
-      <div class="lamp" id="lamp" data-lit="false">
+      <div class="lamp" id="lamp" data-lit="false" data-sign="off">
         <span class="lamp-sign" id="lamp-sign">CAMERA OFF</span>
         <span class="lamp-why" id="lamp-why">Lights if you move or talk</span>
       </div>

@@ -77,6 +77,9 @@ try {
         const doc = document.documentElement;
         if (doc.scrollWidth > window.innerWidth + 1) found.push(`page scrolls sideways (${doc.scrollWidth}px > ${window.innerWidth}px)`);
         if (doc.scrollHeight > window.innerHeight + 1) found.push(`page scrolls vertically (${doc.scrollHeight}px > ${window.innerHeight}px); an app screen must fit its window`);
+        for (const col of document.querySelectorAll('.win')) {
+          if (col.scrollHeight > col.clientHeight + 1) found.push(`the window column scrolls (${col.scrollHeight}px > ${col.clientHeight}px); it must fit too`);
+        }
         for (const el of document.querySelectorAll('body *')) {
           const cs = getComputedStyle(el);
           if (cs.display === 'none' || cs.visibility === 'hidden' || el.closest('[aria-hidden="true"]')) continue;

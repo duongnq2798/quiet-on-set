@@ -1,0 +1,13 @@
+{
+  "frames": 1258,
+  "p50": 0.38,
+  "p75": 0.76,
+  "p95": 2.21,
+  "max": 12.16,
+  "longTasks": 0,
+  "layouts": 276,
+  "punchAdded": true,
+  "undo": true,
+  "bellAtS": "12.02",
+  "errors": []
+}

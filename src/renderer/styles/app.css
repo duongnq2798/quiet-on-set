@@ -84,9 +84,10 @@ b { font-weight: 600; }
 .facts dd { margin: 0; font-size: var(--text-body); text-align: right; }
 
 .kept-edit { flex: 1; }
-.numbers { margin: 0; display: flex; flex-direction: column; gap: var(--space-xs); flex: 1 0 auto; }
+.numbers { margin: 0; display: flex; flex-direction: column; gap: var(--space-xs); flex: 1 1 0; min-height: calc(44px + 3em + var(--space-xs)); }
+.numbers figcaption { flex: none; }
 .nums {
-  flex: 1 1 auto; min-height: 60px; max-height: 168px; overflow: hidden; position: relative; padding: var(--space-sm); border-radius: var(--radius-input);
+  flex: 1 1 0; min-height: 44px; max-height: 168px; overflow: hidden; position: relative; padding: var(--space-sm); border-radius: var(--radius-input);
   background: var(--color-card); font-size: var(--text-xs); line-height: 1.6; color: var(--color-ink-2); word-spacing: 0.25em;
   -webkit-mask-image: linear-gradient(180deg, var(--color-ink) 70%, transparent); mask-image: linear-gradient(180deg, var(--color-ink) 70%, transparent);
 }
@@ -320,7 +321,6 @@ kbd {
   .consent-actions { gap: var(--space-2xs); padding-top: 0; }
   .set-head { min-height: 48px; }
   .lane-track { height: 44px; }
-  .nums { max-height: 96px; }
 }
 @media (max-width: 760px) {
   body { overflow: auto; }
@@ -419,3 +419,20 @@ kbd {
 body[data-screen="final"] .tabs { display: none; }
 .cam[data-on="false"] .trace-line { stroke: var(--color-ink-2); }
 .cam[data-on="false"] .trace figcaption, .cam[data-on="false"] .preview figcaption { color: var(--color-muted); }
+
+/* consent must fit the first window without a scrollbar */
+.win { scrollbar-width: thin; scrollbar-color: var(--color-rule-strong) transparent; }
+body[data-screen="consent"] .brand-line { display: none; }
+body[data-screen="consent"] .win { gap: var(--space-sm); }
+.terms { line-height: 1.38; }
+.consent-actions .btn-lg { min-height: 44px; }
+.consent-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); }
+.consent-head .btn-small { margin-bottom: 0; }
+/* the log grows one row per take; the number window (flex) gives that room back, so the column never scrolls */
+@media (max-height: 740px) {
+  .kept-edit[data-takes="4"] .delete-all .cam-note { display: none; }
+}
+@media (min-width: 1101px) { body[data-screen="consent"] .terms { gap: 6px; } }
+/* reopened from (i): the person has seen the sample note already */
+.consent:has(#consent-close:not([hidden])) .fine { display: none; }
+.lanes:has(> li:nth-child(4)) .lane-track { height: 44px; }
