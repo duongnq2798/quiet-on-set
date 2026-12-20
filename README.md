@@ -128,4 +128,4 @@ The app's Content Security Policy allows no inline scripts or styles and no netw
 
 ## License
 
-MIT. The fonts Urbanist and Geist Mono are under the SIL Open Font License 1.1, and their licence files ship with the build.
+MIT, see [LICENSE](LICENSE). The fonts Urbanist and Geist Mono are under the SIL Open Font License 1.1, and their licence files ship with the build.
