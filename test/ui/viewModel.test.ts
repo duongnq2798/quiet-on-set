@@ -1,0 +1,91 @@
+import { describe, expect, it } from 'vitest';
+import type { GateReading } from '../../src/renderer/breath/gate';
+import { initialStudio, reduce, type StudioAction } from '../../src/renderer/studio/studio';
+import type { RunnerFrame } from '../../src/renderer/take/runner';
+import { createTake, REASON } from '../../src/renderer/take/take';
+import { buildView, type BuildInput } from '../../src/renderer/ui/viewModel';
+
+const studio = (...acts: StudioAction[]) => acts.reduce(reduce, initialStudio());
+const env = { hasKey: true, busy: false };
+const gate = (reason: GateReading['reason'], validation = 0): GateReading =>
+  ({ state: reason === 'ok' ? 'ok' : reason === 'no-signal' ? 'lost' : 'hold', reason, validation, reopened: false });
+const frame = (phase: RunnerFrame['phase'], more: Partial<RunnerFrame> = {}): RunnerFrame =>
+  ({ phase, phaseElapsedMs: 0, sceneS: null, wind: 0, gate: gate('ok'), ...more });
+const input = (more: Partial<BuildInput> = {}): BuildInput =>
+  ({ studio: initialStudio(), env, live: null, play: { s: 0, playing: false }, error: null, now: 0, ...more });
+const live = (mode: 'live' | 'sample-run', f: RunnerFrame, source: 'live' | 'sample' = 'live') =>
+  ({ mode, frame: f, take: createTake(3, 'Take 3', source), trace: [], preview: null, punch: null });
+const allowed = () => studio({ type: 'allow' });
+
+describe('buildView', () => {
+  it('first run: consent, camera off, nothing reading you', () => {
+    const vm = buildView(input());
+    expect(vm.screen).toBe('consent');
+    expect(vm.lamp.sign).toBe('CAMERA OFF');
+    expect(vm.camera.on).toBe(false);
+    expect(vm.camera.line).toBe('Nothing is reading you.');
+  });
+
+  it('live take with the light on for movement at 12.5 s', () => {
+    const vm = buildView(input({ studio: allowed(), live: live('live', frame('performing', { sceneS: 12.5, gate: gate('still') })) }));
+    expect(vm.lamp).toEqual({ sign: 'QUIET ON SET', lit: true, why: 'ON · Movement or talking' });
+    expect(vm.liveLaneOnly).toBe(true);
+    expect(vm.kept?.written).toBe(Math.floor(12.5 * 30));
+    expect(vm.camera.title).toBe('Camera on');
+    expect(vm.camera.line).toBe('Reading your chest');
+    expect(vm.camera.preview).toBeNull();
+    expect(vm.mode).toBe('live');
+  });
+
+  it('opening with validation 7 asks for the chest and keeps the lamp dark', () => {
+    const vm = buildView(input({ studio: allowed(), live: live('live', frame('opening', { gate: gate('no-signal', 7) })) }));
+    expect(vm.camera.line).toBe('Finding you');
+    expect(vm.camera.hint).toBe('Show more of your chest');
+    expect(vm.lamp.lit).toBe(false);
+    expect(vm.lamp.sign).toBe('QUIET ON SET');
+  });
+
+  it('no red in the count-in, even with the gate closed', () => {
+    const vm = buildView(input({ studio: allowed(), live: live('live', frame('countdown', { phaseElapsedMs: 1000, gate: gate('still') })) }));
+    expect(vm.lamp.lit).toBe(false);
+    expect(vm.phaseLeftMs).toBe(2000);
+  });
+
+  it('the sample run never claims the camera is on', () => {
+    const vm = buildView(input({ studio: studio({ type: 'decline' }), live: live('sample-run', frame('performing', { sceneS: 3 }), 'sample') }));
+    expect(vm.playbackTag).toBe(true);
+    expect(vm.camera.on).toBe(false);
+    expect(vm.camera.title).toBe('Camera off');
+    expect(vm.mode).toBe('sample-run');
+  });
+
+  it('playback over a lit stretch: the lamp stays CAMERA OFF, the lane shows it', () => {
+    const t = createTake(1, 'Take 1', 'live');
+    t.reasons.fill(REASON.still, 0, 600);
+    t.gated.fill(1);
+    const vm = buildView(input({ studio: reduce(allowed(), { type: 'add', take: t }), play: { s: 5, playing: true } }));
+    expect(vm.mode).toBe('playback');
+    expect(vm.lamp).toMatchObject({ sign: 'CAMERA OFF', lit: false });
+    expect(vm.lanes[0]).toMatchObject({ id: 1, key: 1, slot: 'b', onAir: true });
+  });
+
+  it('an error while a take was running says it was discarded and turns the lamp off', () => {
+    const vm = buildView(input({ studio: allowed(), error: { kind: 'sdk', detail: 'boom', discarded: true } }));
+    expect(vm.error).toMatchObject({ title: 'The take stopped with an error', discarded: true, detail: 'boom', action: 'retry' });
+    expect(vm.lamp.sign).toBe('CAMERA OFF');
+  });
+
+  it('four takes disable Record and say why', () => {
+    const s = studio({ type: 'allow' }, ...[1, 2, 3, 4].map((i) => ({ type: 'add' as const, take: createTake(i, `Take ${i}`, 'live') })));
+    const vm = buildView(input({ studio: s }));
+    expect(vm.record.ok).toBe(false);
+    expect(vm.lanes.map((l) => l.key)).toEqual([1, 2, 3, 4]);
+  });
+
+  it('a pending undo names the deleted take', () => {
+    const s = studio({ type: 'allow' }, { type: 'add', take: createTake(1, 'Take 1', 'live') }, { type: 'add', take: createTake(2, 'Take 2', 'live') },
+      { type: 'delete', id: 2, now: 1000 });
+    const vm = buildView(input({ studio: s, now: 2000 }));
+    expect(vm.undo).toEqual({ label: 'Take 2 deleted', leftMs: 4000 });
+  });
+});
