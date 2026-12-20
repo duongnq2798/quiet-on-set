@@ -1479,3 +1479,59 @@ git commit -m "ui: the open window: view model, views, controller and design har
   Commit in the playbook repo. Do not push; ask the owner.
 - [ ] **Step 2: Append "After execution" to this plan,** with the rulings and the deferred minors.
 - [ ] **Step 3: Use superpowers:finishing-a-development-branch.**
+
+---
+
+## After execution (2026-12-20)
+
+Tasks 1–11 done on `feat/plan2-design` (`63cb98e..fe206c0` for Task 11). Tests: 158 passed (25 files). design-check PASS, 18 states at 1280×800 and 1024×700. One real-app sample drive: p95 frame 2.08 ms, 0 long tasks. One live take on the real SDK: calibrated from breath, 598 of 600 values, insights 0, camera off after. Registry row added to design-playbook (`8a17979`, `abe7278`, not pushed).
+
+### Rulings
+
+- Task 2: Ruling: the bench (src/renderer/app.ts) also calls recorder.write; updated to reasonOf(f.gate) so it keeps working until Task 10 replaces it — brief listed only make-takes.ts — cost if wrong: none, the file is rewritten in Task 10.
+- Task 8: Ruling: AbMixer also has dispose() (stops both voices) — the brief lists set/onAir/silence only, but the controller must release audio nodes when the final cut closes — cost if wrong: one unused method.
+- Task 9: Ruling: added a runner test for Review Focus 2 (stopped during calibration/countdown → never done, nothing written). It passed on first run because the runner only writes while performing; it pins the behaviour rather than drives it — cost if wrong: none.
+- Task 10: Ruling: scene as six stacked SVG layers (back, buoy, mid, boat, front, streaks) instead of two — the boat sits between sea bands, so it needs its own layer to bob and heel — cost if wrong: a little more DOM, no behaviour change.
+- Task 10: Ruling: SceneView.update takes an extra `lit` argument (freezes the streaks while the light is on) — the pose alone cannot say why the wind is zero — cost if wrong: one parameter.
+- Task 10: Ruling: the sail is drawn at sqrt(belly) — linear belly read as "no wind" on video at typical 0.1–0.3 winds — cost if wrong: the sail looks fuller than the number; the meter still shows the number.
+- Task 10: Ruling: buildView derives the validation hint from frame.gate.validation; no separate validationHint input — one source for the code — cost if wrong: none.
+- Task 10: Ruling: in a sample run the lamp can light (same pipeline, labelled PLAYBACK · not a live signal) — spec says the sample runs through the same pipeline — cost if wrong: a viewer may think the camera is on; the camera card and tag say it is off.
+- Task 10: Ruling: Record and Play the sample live in the camera card when it is off (as C's edit state), not in the transport, so the transport fits at 1024 — cost if wrong: one more place to look for Record.
+- Task 10: Ruling: ViewModel carries extra fields (consent, sceneTag, sceneSay, numbers, log, ab, onAirLabel, kept.total; LaneView.fromS) — the views draw only from the model — cost if wrong: a wider interface.
+- Task 10: Ruling: the boat sits at pose boatX × W, starting at the dock (x 200) — checked in the shots — cost if wrong: re-tune one constant.
+- Task 10: Ruling: design-check injects axe with CDP evaluate instead of an inline script tag — the app's CSP (script-src 'self') refuses inline scripts, and bypassing CSP would hide our own CSP faults; no check was loosened — cost if wrong: none.
+- Task 10: Ruling: a punch-in counts kept frames against its own window ("45 of 120"), and a lost signal says "Looking for your chest again" — both found while reading the shots; tests added — cost if wrong: copy only.
+- Task 10: Ruling: the scene tag reads "Take N on air" when paused and "Playing Take N" only while the clock runs; it hides under the scene words and the error tag — found in the shots; test added — cost if wrong: copy only.
+- Task 10: Ruling: the unlit lamp is a dark gel (light letters on dark red-brown) rather than a pale pink box — the pale box read as "on" next to the lit red — cost if wrong: re-tune two colours.
+- Task 11: Ruling: after a take ends, focus goes to Play (not the new lane's keycap) — Space on a focused keycap means "select", so Space did nothing audible after a take; the plan's focus list is silent on this case — cost if wrong: one focus target.
+- Task 11: Ruling: the window column must never scroll either; design-check now fails on .win overflow (a stricter check, nothing loosened); the number window is flex and shrinks to two rows, lanes drop to 44 px at four takes, the reopened consent closes from its title row — found in the real app (Windows draws a classic scrollbar the headless shots hid) — cost if wrong: a smaller number window.
+- Task 11: Ruling: harness state 18 `declined-takes` added (camera declined, two takes) — the real-app run reached it and the harness had no state for it — cost if wrong: one more shot pair.
+- Task 11: Ruling: drive-sample.mjs writes its CDP trace to the OS temp dir and deletes it, and shoots JPEG — a trace is ~45 MB and PNG shots 18 MB — cost if wrong: lower-fidelity shots in the repo.
+- Task 11: Ruling: a stale `stopped` from the previous SDK session no longer discards a new take — LiveLink (renderer) ignores statuses until the take's own `opening`; TakeSession bumps a generation on stop() so a start waiting on teardown gives up; a start that opens after its take was dropped is stopped — tests: liveLink.test.ts (4), takeSession "a stop while a start waits…" — cost if wrong: a take could wait for a status that never comes (still bounded by the 30 s start timeout).
+- Task 11: Ruling: the (i) consent card is disabled during a run, and Decline during a live run turns the camera off first — vm.infoAllowed test — cost if wrong: none.
+- Task 11: Ruling: starting a run clears a pending undo (reducer `run-start`); Record/Sample refused on the final cut; the final cut ignores select/slot/delete/delete-all/undo — studio tests — cost if wrong: an undo lost when a take starts within 5 s of a delete.
+- Task 11: Ruling: Delete all needs a second press 600 ms–3 s after the first (deleteAllStep), and click.detail>1 is ignored — studio test — cost if wrong: a slow user presses three times.
+- Task 11: Ruling: held Enter/Space on a focused button no longer re-clicks (capture-phase preventDefault on e.repeat) — no unit test (DOM controller); checked by reading — cost if wrong: a held key repeats Record/Stop.
+- Task 11: Ruling: the controller was not split into a class (spec-lens #8); the timing rules it lacked tests for now live in LiveLink and the reducer, both tested — cost if wrong: remaining app.ts glue is covered only by the real-app drive.
+- Task 11: Ruling: SDK error text is redacted of the API key (keys ≥ 8 chars) before reaching the renderer — takeSession test — cost if wrong: none.
+- Task 11: Ruling: announcer flushes a held message on a timer — announcer.test.ts — cost if wrong: none.
+- Task 11: Ruling: copy — consent now states takes stop before 35 s ahead of the SDK's LLM insights and any insight shows only as a count (spec §6); "on air" → "cued"; Live take tag only while performing; punch lane "Take N" + sub "punch a–b s"; sdk hint no longer repeats Try again; "Sample so far"; trace caption drops "Only this is used"; lane notes drop calibration (it has a log column); the preview hides once the scene starts (Ruling 4) — viewModel tests.
+- Task 11: Ruling: the lamp keeps "CAMERA OFF" when off (spec §3, video plan); its caption is now "Lights on movement or talk"; on-but-dark is a neutral ink gel, red only when lit — cost if wrong: the design lens wanted QUIET ON SET always.
+- Task 11: Ruling: the lit state is the lamp plus a clean 3 px red ring on the scene; the hatched border and the pink wash over the set are gone.
+- Task 11: Ruling: green only on the primary action — A/B knob, slot chips and the Kept badge are ink.
+- Task 11: Ruling: the wind meter is a bar only (no 0.00–1.20 number: it read as a strength reading); role=meter moved to the bar with a valuetext "scene wind N%".
+- Task 11: Ruling: header — scene title nowrap at ≥1101 px, timecode 1.75rem, Wind label stays at 1024; cue times shortened ("6 s", "17–20 s").
+- Task 11: Ruling: the number window is sized in whole rows by a ResizeObserver (2–8 rows, hidden under 2), clipped at the content box; consent heading nowrap with a keycap-only Close (aria-label Close); terms and camera line use text-wrap: pretty; the PLAYBACK fine print hides on consent at ≤1100 px so the column fits.
+- Task 11: Ruling: the error tag sits bottom-left over the sea (max 26rem); the playback tag hides while an error shows and sits above the final-cut letterbox; scene art is cropped from the top (xMidYMax slice); scene min-height 220 px; the trace draws from the left edge and waits for 1 s of data.
+
+### Deferred
+
+- Task 11: deferred: punch-in adds a take rather than replacing the segment in place (spec §3.4) — counts toward the 4-take limit.
+- Task 11: deferred: the opening scene is still in idle (spec §3.1 says it plays silently).
+- Task 11: deferred: guardQuit has no upper bound if SDK destroy() hangs.
+- Task 11: deferred: AudioContext never suspends when idle.
+- Task 11: deferred: dev tooling in dist/ (preview.html, QOS_SNAPSHOT hook, no senderFrame check on IPC).
+- Task 11: deferred: frames before the first recorder write of a window are ok, not gap.
+- Task 11: deferred: final-cut craft (dim unkept lanes), first take lands in B with A empty, undo pill wraps at 1024, stock calibration ring, pixel silhouette preview, (i) below the wordmark baseline.
+- Task 11: deferred: focus after a keycap rebuild and after undo expiry.
+- Task 11: minor (deferred): after a take is kept, the transport still reads "Keep Take 1" next to the lane's Kept badge; could read "Final cut" instead.
