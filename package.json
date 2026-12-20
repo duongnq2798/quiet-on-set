@@ -16,6 +16,8 @@
     "@smartspectra/node-sdk": "3.5.0"
   },
   "devDependencies": {
+    "@fontsource/geist-mono": "5.3.1",
+    "@fontsource/urbanist": "5.3.1",
     "@types/node": "26.6.12",
     "axe-core": "4.14.1",
     "electron": "43.8.1",
