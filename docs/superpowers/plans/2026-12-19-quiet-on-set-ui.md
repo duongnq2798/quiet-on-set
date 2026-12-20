@@ -1535,3 +1535,16 @@ Tasks 1–11 done on `feat/plan2-design` (`63cb98e..fe206c0` for Task 11). Tests
 - Task 11: deferred: final-cut craft (dim unkept lanes), first take lands in B with A empty, undo pill wraps at 1024, stock calibration ring, pixel silhouette preview, (i) below the wordmark baseline.
 - Task 11: deferred: focus after a keycap rebuild and after undo expiry.
 - Task 11: minor (deferred): after a take is kept, the transport still reads "Keep Take 1" next to the lane's Kept badge; could read "Final cut" instead.
+
+### Final review
+
+- Final review: fresh reviewer (opus), range 5b82eb5..01a4f34 — merge after fixes; 0 critical, 1 important, 5 minor.
+- Final: fixed preview mirrored twice (main + CSS scaleX(-1)) — previewMirror.test.ts RED→GREEN, suite 160/160
+- Final: Ruling: re-graded minor 2 (SDK error status sent only after teardown) to Important — during teardown the screen shows a live, lit take, and a take ending in that window is kept with a dead tail, breaking Review Focus 5 — cost if wrong: one small reorder.
+- Final: fixed SDK error reported after teardown — "reports an SDK error at once, before the slow teardown finishes" RED→GREEN, suite 160/160
+- Final: minor (deferred): a second Record during teardown after R, Esc can return false silently (takeSession `|| this.starting` guard).
+- Final: minor (deferred): focus can land on a hidden button when kick() is a no-op mid-loop (R during playback).
+- Final: minor (deferred): err-action "Try again" can start a take behind the reopened consent card (canRecord ignores screen 'consent').
+- Final: minor (deferred): at four takes focusLaneOrRecord falls back to the disabled Sample button; focus drops to body.
+- Final: minor (deferred): after a take is kept the transport still reads "Keep Take N" beside the Kept badge.
+- Final: Ruling: declined-to-judge items (1024 fit with every overlay at once, real teardown time, "video stays here" SDK claim, silent discard at the 34 s cap, useContentSize floor, insight timing) — design-check and the live take cover the first; the others rest on the measured SDK behaviour already in memory; none changes what a user gets in a normal take — cost if wrong: one of them shows in the video run, where it would be caught.
