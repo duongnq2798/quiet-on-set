@@ -119,6 +119,8 @@ export class TakeSession {
       return false;
     }
     this.sink.status({ phase: 'opening' });
+    this.insightCount = 0; // per take, so the screen never shows the last take's count
+    this.sink.insights(0);
     this.startTimer = setTimeout(() => void this.fail('start-timeout'), SESSION.startTimeoutMs);
     return true;
   }

@@ -15,6 +15,11 @@ describe('parseEnvKey', () => {
 });
 
 describe('loadApiKey', () => {
+  it('forgets the key from the environment once read', () => {
+    const env: NodeJS.ProcessEnv = { PRESAGE_API_KEY: 'k'.repeat(40) };
+    expect(loadApiKey('missing.env', env)).toBe('k'.repeat(40));
+    expect(env.PRESAGE_API_KEY).toBeUndefined();
+  });
   it('prefers the environment variable', () =>
     expect(loadApiKey('does-not-exist.env', { PRESAGE_API_KEY: ' fromenv ' })).toBe('fromenv'));
   it('reads the file when the variable is absent', () => {

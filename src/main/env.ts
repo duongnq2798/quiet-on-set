@@ -14,6 +14,7 @@ export function parseEnvKey(text: string): string | null {
 
 export function loadApiKey(envPath: string, env: NodeJS.ProcessEnv = process.env): string | null {
   const fromEnv = env.PRESAGE_API_KEY?.trim();
+  delete env.PRESAGE_API_KEY; // nothing else in the process should find it
   if (fromEnv) return fromEnv;
   try {
     return parseEnvKey(fs.readFileSync(envPath, 'utf8'));

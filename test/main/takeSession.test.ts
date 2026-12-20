@@ -71,8 +71,22 @@ describe('TakeSession', () => {
     await t.start();
     made[0].emit('insight', Buffer.from('SECRET breathing rate 12.8'), 7);
     expect(t.insights).toBe(1);
-    expect(k.calls.filter((c) => c.ch === 'insights')).toEqual([{ ch: 'insights', v: 1 }]);
+    expect(k.calls.filter((c) => c.ch === 'insights')).toEqual([{ ch: 'insights', v: 0 }, { ch: 'insights', v: 1 }]);
     expect(JSON.stringify(k.calls)).not.toContain('SECRET');
+  });
+
+  it('counts insights per take, from zero each time', async () => {
+    const { factory, made } = fakeFactory();
+    const k = sink();
+    const t = new TakeSession(factory, k.s, 'key');
+    await t.start();
+    made[0].emit('insight', Buffer.from('x'), 1);
+    await t.stop();
+    await flush();
+    await t.start();
+    made[1].emit('insight', Buffer.from('y'), 1);
+    expect(k.calls.filter((c) => c.ch === 'insights').map((c) => c.v)).toEqual([0, 1, 0, 1]);
+    expect(t.insights).toBe(1);
   });
 
   it.each([

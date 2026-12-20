@@ -30,9 +30,12 @@ app.whenReady().then(() => {
   Menu.setApplicationMenu(null); // no Ctrl+R reload or DevTools mid-take
   session.defaultSession.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
   win = new BrowserWindow({
-    width: 1100,
-    height: 760,
-    backgroundColor: '#101114',
+    width: 1280,
+    height: 800,
+    useContentSize: true,
+    minWidth: 1024,
+    minHeight: 700,
+    backgroundColor: '#f8f5ea',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,

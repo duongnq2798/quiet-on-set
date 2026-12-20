@@ -81,20 +81,21 @@ spike/           bản thử, giữ lại để tham chiếu
   - Cũng tắt như vậy khi người chơi bấm Dừng hoặc Esc, khi đóng cửa sổ, và khi app thoát.
   - Có sự kiện `insight` thì tăng bộ đếm và báo về renderer **chỉ con số đó**.
 - `sdkFactory.ts` tách việc tạo SDK ra riêng để test có thể thay bằng SDK giả.
-- `preview.ts` thu nhỏ khung hình từ `videoOutput` (đã thấy định dạng 0, tức RGB) xuống 160 px và lật như gương. Chỉ gửi trong lúc mở camera và hiệu chỉnh, không quá 10 hình mỗi giây.
+- `preview.ts` thu nhỏ khung hình từ `videoOutput` (đã thấy định dạng 0, tức RGB) xuống 160 px và lật như gương. Chỉ gửi trong lúc mở camera và 7 giây đầu sau khi chạy (đủ cho hiệu chỉnh và đếm ngược), không quá 10 hình mỗi giây.
 - **Đã thử (19/12):** chỉ yêu cầu `[MetricType.CHEST_BREATHING]` thì SDK vẫn chạy, 61 giây ra 1822 mẫu ngực và 0 insight. Ứng dụng dùng cấu hình này làm lớp chặn insight thứ hai. SDK chỉ bắt đầu chạy khi mã kiểm tra về 0, nên màn hình mở camera phải hướng dẫn chỉnh khung hình theo mã (xem `spike/RESULTS.md`).
 
 **Kênh IPC.** Chỉ có các kênh sau, và mọi giá trị đều kiểm tra kiểu ở tiến trình chính.
 
 | Chiều | Kênh | Dữ liệu |
 |---|---|---|
-| renderer → main | `take:start` | không có |
-| renderer → main | `take:stop` | không có |
-| main → renderer | `take:status` | `{ phase: 'opening' \| 'running' \| 'stopped' \| 'error', code?, message? }` |
+| renderer → main | `app:has-key` | invoke, trả về `boolean` (chỉ cho biết có key hay không, không bao giờ gửi key) |
+| renderer → main | `take:start` | invoke, trả về `boolean` (đã mở được hay chưa) |
+| renderer → main | `take:stop` | invoke, không có dữ liệu |
+| main → renderer | `take:status` | `{ phase: 'opening' \| 'running' \| 'stopped' \| 'error', errorKind?, detail? }`; `errorKind` là `'no-key' \| 'auth' \| 'credits' \| 'network' \| 'camera' \| 'start-timeout' \| 'sdk'` |
 | main → renderer | `take:sample` | `{ tMs, chest }` (tMs lấy từ timestamp của SDK, đổi sang ms), gửi ngay mỗi gói, không gom |
-| main → renderer | `take:validation` | `{ code }`, chỉ gửi khi mã đổi (để vẫn có lý do khi SDK không gửi mẫu ngực) |
-| main → renderer | `take:preview` | `{ w, h, rgba }` |
-| main → renderer | `take:insights` | `{ count }` |
+| main → renderer | `take:validation` | `code` (số), chỉ gửi khi mã đổi (để vẫn có lý do khi SDK không gửi mẫu ngực) |
+| main → renderer | `take:preview` | `{ w, h, rgba }`, chỉ trong lúc mở camera và 7 giây đầu sau khi chạy |
+| main → renderer | `take:insights` | `count` (số), đếm theo từng lượt thu: mỗi lần `start()` gửi 0 rồi tăng dần |
 
 **Các module ở renderer.**
 
