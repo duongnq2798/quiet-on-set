@@ -6,7 +6,7 @@ import { BreathEngine } from '../../src/renderer/breath/engine';
 import { calibrate } from '../../src/renderer/breath/calibrator';
 import { SampleFeed, type SampleTake } from '../../src/renderer/take/sampleFeed';
 import { FLOW, TakeFlow } from '../../src/renderer/take/flow';
-import { createTake, TAKE } from '../../src/renderer/take/take';
+import { createTake, reasonOf, TAKE } from '../../src/renderer/take/take';
 import { TakeRecorder } from '../../src/renderer/take/recorder';
 
 interface Fix { samples: { tMs: number; chest: number }[]; validation: { tMs: number; code: number }[] }
@@ -44,7 +44,7 @@ function replay(data: SampleTake, id: number, label: string) {
       if (calStart !== null) engine.setCalibration(calibrate(engine.slopesSince(calStart), calStart));
     }
     if (v.phase === 'performing' && v.sceneS !== null) {
-      rec.write(v.sceneS, f.wind, f.gate.state !== 'ok');
+      rec.write(v.sceneS, f.wind, reasonOf(f.gate), f.gate.validation);
       const i = Math.min(TAKE.frames - 1, Math.floor(v.sceneS * TAKE.fps));
       reasons[i] = f.gate.state === 'ok' ? 'ok' : f.gate.reason;
       for (const s of p.samples) chest.push([+v.sceneS.toFixed(3), +s.chest.toFixed(4)]);

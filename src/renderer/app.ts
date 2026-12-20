@@ -7,7 +7,7 @@ import type { GateReading } from './breath/gate';
 import { FLOW, TakeFlow } from './take/flow';
 import { TakeRecorder } from './take/recorder';
 import { SampleFeed, type SampleTake } from './take/sampleFeed';
-import { createTake, gatedAt, TAKE, windAt, type Take } from './take/take';
+import { createTake, gatedAt, reasonOf, TAKE, windAt, type Take } from './take/take';
 import type { ChestSample, TakeStatus } from '../shared/ipc';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -168,7 +168,7 @@ function frame(now: number) {
       if (a.calStartT !== null) a.engine.setCalibration(calibrate(a.engine.slopesSince(a.calStartT), a.calStartT));
     }
     if (v.phase === 'countdown' || v.phase === 'performing') wind = f.wind;
-    if (v.phase === 'performing' && v.sceneS !== null) a.recorder.write(v.sceneS, f.wind, f.gate.state !== 'ok');
+    if (v.phase === 'performing' && v.sceneS !== null) a.recorder.write(v.sceneS, f.wind, reasonOf(f.gate), f.gate.validation);
     const quiet = f.gate.state !== 'ok';
     lightEl.className = `light ${v.phase === 'opening' ? 'off' : quiet ? 'quiet' : 'ok'}`;
     lightEl.textContent = v.phase === 'opening' ? `CAMERA ON · ${f.gate.validation ? VALIDATION_TEXT[f.gate.validation] ?? 'Adjust your framing' : 'framing'}` : quiet ? `QUIET ON SET · ${gateText(f.gate)}` : 'ROLLING';
