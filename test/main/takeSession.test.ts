@@ -162,6 +162,24 @@ describe('TakeSession', () => {
     expect(t.busy).toBe(false);
   });
 
+  it('reports an SDK error at once, before the slow teardown finishes', async () => {
+    const { factory, made } = fakeFactory();
+    const k = sink();
+    const t = new TakeSession(factory, k.s, 'key');
+    await t.start();
+    made[0].emit('processingStatus', 3);
+    let release!: () => void;
+    made[0].stopGate = new Promise<void>((r) => (release = r));
+    made[0].emit('error', 8, 'boom', false);
+    await flush();
+    expect(k.statuses().at(-1)).toEqual({ phase: 'error', errorKind: 'sdk', detail: 'boom' });
+    expect(t.busy).toBe(true); // the camera is still being released
+    release();
+    await flush();
+    expect(made[0].destroyCalls).toBe(1);
+    expect(t.busy).toBe(false);
+  });
+
   it('never forwards the API key inside an SDK error message', async () => {
     const { factory, made } = fakeFactory();
     const k = sink();

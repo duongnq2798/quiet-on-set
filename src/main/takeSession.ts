@@ -184,8 +184,9 @@ export class TakeSession {
 
   private async fail(kind: TakeErrorKind, detail?: string): Promise<void> {
     if (!this.sdk) return;
-    await this.tearDown();
+    const teardown = this.tearDown(); // the session is dead now: say so before the slow release
     this.sink.status(detail === undefined ? { phase: 'error', errorKind: kind } : { phase: 'error', errorKind: kind, detail });
+    await teardown;
   }
 
   private tearDown(): Promise<void> {
