@@ -5,34 +5,230 @@
   <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
   <title>Quiet on Set</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles/fonts.css">
   <link rel="stylesheet" href="styles/tokens.css">
   <link rel="stylesheet" href="styles/base.css">
   <link rel="stylesheet" href="styles/app.css">
 </head>
 <body>
-  <main class="bench">
-    <header>
-      <h1>Quiet on Set <small>bench</small></h1>
-      <p id="status" role="status">Camera off.</p>
+<div class="app" id="app">
+
+  <!-- The window column: the person in front of the camera -->
+  <aside class="win" aria-label="Your side of the camera">
+    <header class="brand">
+      <h1 class="wordmark">Quiet on Set</h1>
+      <p class="brand-line">Your breath makes the wind.</p>
+      <button type="button" class="info" id="consent-open" aria-label="Camera and data: what happens">
+        <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle class="info-ring" cx="10" cy="10" r="8.25"/><rect class="info-mark" x="9" y="8.5" width="2" height="6" rx="1"/><circle class="info-mark" cx="10" cy="6" r="1.2"/></svg>
+      </button>
     </header>
-    <section class="row">
-      <canvas id="preview" width="160" height="90" aria-label="Camera framing preview"></canvas>
-      <div class="meters">
-        <p id="light" class="light off">CAMERA OFF</p>
-        <div class="wind"><div id="wind-bar"></div></div>
-        <p id="phase">Idle</p>
+
+    <section class="cam" id="cam" data-on="false" aria-labelledby="cam-title">
+      <div class="cam-head">
+        <svg class="glyph glyph-off" viewBox="0 0 48 40" aria-hidden="true" focusable="false">
+          <rect class="g-frame" x="8" y="2" width="32" height="32" rx="5"/>
+          <rect class="g-panel" x="11.5" y="5.5" width="12.5" height="25" rx="2"/>
+          <rect class="g-panel" x="24" y="5.5" width="12.5" height="25" rx="2"/>
+          <circle class="g-hinge" cx="12.6" cy="10" r="1"/><circle class="g-hinge" cx="12.6" cy="26" r="1"/>
+          <circle class="g-hinge" cx="35.4" cy="10" r="1"/><circle class="g-hinge" cx="35.4" cy="26" r="1"/>
+          <rect class="g-latch" x="21.5" y="15.5" width="5" height="5" rx="1.2"/>
+          <rect class="g-sill" x="4" y="35" width="40" height="3.5" rx="1.75"/>
+        </svg>
+        <svg class="glyph glyph-on" viewBox="0 0 48 40" aria-hidden="true" focusable="false">
+          <path class="g-panel" d="M1.5,3 L9,6 L9,30 L1.5,33 Z"/>
+          <path class="g-panel" d="M46.5,3 L39,6 L39,30 L46.5,33 Z"/>
+          <rect class="g-pane" x="12" y="2" width="24" height="32" rx="5"/>
+          <circle class="g-lens" cx="24" cy="18" r="6"/>
+          <circle class="g-pane" cx="22" cy="16" r="1.6"/>
+          <rect class="g-sill" x="4" y="35" width="40" height="3.5" rx="1.75"/>
+        </svg>
+        <div class="cam-words">
+          <h2 class="cam-title" id="cam-title">Camera off</h2>
+          <p class="cam-line" id="cam-line">Nothing is reading you.</p>
+        </div>
+      </div>
+
+      <figure class="preview" id="preview-fig" hidden>
+        <canvas id="preview" width="160" height="90" aria-hidden="true"></canvas>
+        <figcaption>Mirrored preview, never recorded</figcaption>
+      </figure>
+
+      <p class="sdk" id="sdk" hidden><span class="sdk-from">SmartSpectra says</span> <span class="sdk-text" id="sdk-text"></span></p>
+
+      <figure class="trace" id="trace" hidden>
+        <svg viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path id="trace-line" class="trace-line" d=""/></svg>
+        <figcaption id="trace-cap">Chest trace from SmartSpectra, 30 a second. Only this is used.</figcaption>
+      </figure>
+
+      <div class="cam-actions" id="cam-stop" hidden>
+        <button type="button" class="btn btn-stop" id="stop" aria-keyshortcuts="Escape">Stop and turn off <kbd>Esc</kbd></button>
+        <p class="cam-note" id="stop-note">Stop keeps nothing. Turns itself off 34&nbsp;s after SmartSpectra starts reading.</p>
+      </div>
+      <div class="cam-actions" id="cam-start">
+        <button type="button" class="btn btn-stop" id="record" aria-keyshortcuts="R" aria-describedby="record-why">Record a take <kbd>R</kbd></button>
+        <button type="button" class="btn btn-quiet btn-wide" id="sample">Play the sample</button>
+        <p class="cam-note" id="record-why"></p>
       </div>
     </section>
-    <canvas id="plot" width="900" height="160" aria-label="Chest trace, last 10 seconds"></canvas>
-    <nav>
-      <button id="record">Record take</button>
-      <button id="stop" disabled>Stop</button>
-      <button id="sample">Sample take</button>
-      <span id="takes"></span>
-    </nav>
-    <p class="note">Not a medical device. Breath is only a controller here.</p>
+
+    <!-- consent: first, and again from (i) -->
+    <section class="consent" id="consent" aria-labelledby="consent-title" hidden>
+      <h2 class="side-title" id="consent-title">Before the camera opens</h2>
+      <ul class="terms">
+        <li><b>On only while you record.</b> Record turns it on. It turns itself off 34&nbsp;s after SmartSpectra starts reading, or after 30&nbsp;s if it cannot start. Stop or Esc turns it off at once.</li>
+        <li><b>Your video stays here.</b> SmartSpectra processes it on this computer. No video, no audio, no microphone.</li>
+        <li><b>What is kept:</b> the wind (600 numbers per take), where the light was on, and the take log. In memory only; closing the app deletes it.</li>
+        <li><b>Network.</b> The SDK checks the API key with Presage; telemetry is off. It also opens CloudFront connections on port 80 whose purpose we could not confirm.</li>
+        <li><b>Not a medical device.</b> Nothing here measures or judges health.</li>
+      </ul>
+      <div class="consent-actions">
+        <button type="button" class="btn btn-primary btn-lg" id="allow">Allow camera for takes</button>
+        <button type="button" class="btn btn-lg" id="decline">No, play the sample</button>
+        <button type="button" class="btn btn-quiet btn-wide" id="consent-close" hidden>Back to the takes <kbd>Esc</kbd></button>
+        <p class="fine">The sample is a real recording, labelled <span class="tag-playback">PLAYBACK · not a live signal</span></p>
+      </div>
+    </section>
+
+    <!-- during a run: what is kept so far -->
+    <section class="kept" id="kept" aria-labelledby="kept-title" hidden>
+      <h2 class="side-title" id="kept-title">Kept so far</h2>
+      <p class="kept-empty" id="kept-empty">Nothing yet. After calibration and the count-in, only the wind is kept: 600 numbers.</p>
+      <dl class="facts" id="kept-facts">
+        <div><dt>Wind numbers</dt><dd><span class="mono" id="k-count">0</span> of <span class="mono" id="k-total">600</span></dd></div>
+        <div><dt>Light on</dt><dd><span class="mono" id="k-lit">0%</span> so far</dd></div>
+        <div><dt>Video and audio</dt><dd>None recorded</dd></div>
+        <div><dt>LLM insights</dt><dd><span class="mono" id="k-ins">0</span> arrived</dd></div>
+      </dl>
+    </section>
+
+    <!-- between runs: the take for what it literally is -->
+    <section class="kept kept-edit" id="numbers" aria-labelledby="numbers-title" hidden>
+      <h2 class="side-title" id="numbers-title">What is kept</h2>
+      <figure class="numbers">
+        <div class="nums mono" id="nums" aria-hidden="true"></div>
+        <figcaption id="nums-cap"></figcaption>
+      </figure>
+      <table class="log" id="log" aria-label="Take log">
+        <thead><tr><th scope="col">Take</th><th scope="col">Calibration</th><th scope="col" class="r">Light on</th><th scope="col" class="r">Insights</th></tr></thead>
+        <tbody id="log-body"></tbody>
+      </table>
+      <div class="delete-all" id="delete-all-wrap">
+        <button type="button" class="btn btn-quiet btn-small" id="delete-all">Delete all takes</button>
+        <p class="cam-note">Closing the app deletes them too.</p>
+      </div>
+    </section>
+  </aside>
+
+  <!-- The set: the scene, the lamp, the cue sheet -->
+  <main class="set" id="set" data-lit="false" aria-labelledby="scene-title">
+    <header class="set-head">
+      <div class="set-titles">
+        <h2 id="scene-title">A paper boat leaves the harbour</h2>
+        <p class="set-sub">Scene of <span class="mono">20.0</span>&nbsp;s with three cues</p>
+      </div>
+      <p class="timecode mono" id="timecode" aria-label="Scene time"><span id="tc-now">00.00</span><span class="tc-of"> / 20.00&nbsp;s</span></p>
+      <div class="wind-meter" id="wind-meter">
+        <span class="wm-label" id="wm-label">Wind</span>
+        <span class="wm-bar" aria-hidden="true"><span class="wm-fill" id="wm-fill"></span></span>
+        <span class="mono wm-val" id="wind-val" role="meter" aria-labelledby="wm-label" aria-valuemin="0" aria-valuemax="1.2" aria-valuenow="0">0.00</span>
+      </div>
+      <div class="lamp" id="lamp" data-lit="false">
+        <span class="lamp-sign" id="lamp-sign">CAMERA OFF</span>
+        <span class="lamp-why" id="lamp-why">Lights if you move or talk</span>
+      </div>
+    </header>
+
+    <div class="scene" id="scene" data-lit="false">
+      <div class="tabs" id="tabs" aria-hidden="true"></div>
+      <div class="scene-say" id="scene-say" hidden>
+        <p class="say-big" id="say-big"></p>
+        <p class="say-small" id="say-small"></p>
+      </div>
+      <p class="scene-tag" id="scene-tag" hidden></p>
+      <p class="tag-playback tag-on-scene" id="playback-tag" hidden>PLAYBACK · not a live signal</p>
+
+      <div class="cal" id="cal-ring" hidden>
+        <svg class="cal-svg" viewBox="-60 -60 120 120" aria-hidden="true" focusable="false"><g id="cal-tabs"></g></svg>
+        <p class="cal-say" id="cal-say">Breathe in…</p>
+      </div>
+      <div class="slate" id="slate" hidden>
+        <span class="slate-bar" aria-hidden="true"></span>
+        <span class="slate-n mono" id="slate-n">3</span>
+        <span class="slate-label">Quiet on set</span>
+      </div>
+      <div class="final" id="final" hidden>
+        <span class="lb lb-top" aria-hidden="true"></span>
+        <span class="lb lb-bottom" aria-hidden="true"></span>
+        <div class="final-card">
+          <p class="final-eyebrow">The final cut</p>
+          <h3 class="final-title" id="final-title"></h3>
+          <p class="final-note">With the buoy bell at <span class="mono">12.0</span>&nbsp;s and the water settling.</p>
+          <div class="final-actions">
+            <button type="button" class="btn" id="replay">Replay</button>
+            <button type="button" class="btn btn-quiet" id="final-back">Back to takes <kbd>Esc</kbd></button>
+          </div>
+        </div>
+      </div>
+      <div class="err" id="error-tag" role="alertdialog" aria-labelledby="err-title" aria-describedby="err-hint" hidden>
+        <h3 class="err-title" id="err-title"></h3>
+        <p class="err-hint" id="err-hint"></p>
+        <p class="err-gone" id="err-gone">The take was discarded. Nothing of it was kept.</p>
+        <details class="err-details" id="err-details">
+          <summary>What SmartSpectra said</summary>
+          <p class="err-detail mono" id="err-detail"></p>
+        </details>
+        <div class="err-actions">
+          <button type="button" class="btn" id="err-action">Try again</button>
+          <button type="button" class="btn btn-quiet" id="err-close">Dismiss</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="sheet" id="sheet" aria-label="Cue sheet">
+      <div class="lab lab-cues" id="cues-lab">Cues</div>
+      <div class="track cues" id="cues" role="group" aria-labelledby="cues-lab"></div>
+      <div class="lab lab-ruler"></div>
+      <div class="track ruler" id="ruler"></div>
+      <div class="lanes-wrap" id="lanes-wrap">
+        <ol class="lanes" id="lanes" aria-label="Takes"></ol>
+        <p class="lane-empty" id="lane-empty"><span><b>No takes yet.</b> Each take becomes a lane of wind here, under the cues.</span></p>
+        <ol class="steps" id="steps" hidden>
+          <li data-step="opening"><b>Framing</b><span class="step-note">until it sees your face and chest</span></li>
+          <li data-step="calibrating"><b>Calibrate <span class="mono">4</span>&nbsp;s</b><span class="step-note">breathe in, then out</span></li>
+          <li data-step="countdown"><b>Count-in <span class="mono">3</span>&nbsp;s</b><span class="step-note">quiet on set</span></li>
+          <li data-step="performing"><b>Scene <span class="mono">20</span>&nbsp;s</b><span class="step-note">your breath is the wind</span></li>
+        </ol>
+      </div>
+      <div class="ph-layer" id="ph-layer" aria-hidden="true">
+        <div class="punch" id="punch" hidden></div>
+        <div class="playhead" id="playhead"><span class="ph-knob"></span></div>
+      </div>
+    </section>
+
+    <div class="transport" id="transport">
+      <div class="tp" id="tp-edit">
+        <button type="button" class="btn btn-icon" id="play" aria-label="Play from the playhead" aria-pressed="false" aria-keyshortcuts="Space">
+          <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path class="ic-play" d="M6,4 L16,10 L6,16 Z"/><path class="ic-pause" d="M5,4 H8.5 V16 H5 Z M11.5,4 H15 V16 H11.5 Z"/></svg>
+        </button>
+        <div class="ab" role="radiogroup" aria-label="Take at the playhead" id="ab">
+          <button type="button" role="radio" aria-checked="false" class="ab-opt" id="ab-a" aria-keyshortcuts="A"><kbd>A</kbd> <span id="ab-a-label">Empty</span></button>
+          <button type="button" role="radio" aria-checked="true" class="ab-opt" id="ab-b" aria-keyshortcuts="B"><kbd>B</kbd> <span id="ab-b-label">Empty</span></button>
+          <span class="ab-knob" aria-hidden="true"></span>
+        </div>
+        <button type="button" class="btn btn-punch" id="punch-btn" aria-keyshortcuts="P" aria-describedby="punch-why"><span id="punch-label">Punch-in</span></button>
+        <button type="button" class="btn btn-primary" id="keep">Keep</button>
+      </div>
+      <p class="tp-note" id="tp-note"></p>
+      <p class="tp-note" id="punch-why" hidden></p>
+      <div class="undo" id="undo" hidden>
+        <span id="undo-label"></span>
+        <button type="button" class="btn btn-small" id="undo-btn">Undo</button>
+      </div>
+    </div>
   </main>
-  <script src="renderer.js"></script>
+</div>
+<p class="visually-hidden" id="announcer" role="status" aria-live="polite"></p>
+<script src="renderer.js"></script>
 </body>
 </html>

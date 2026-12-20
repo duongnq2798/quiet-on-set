@@ -37,6 +37,22 @@ describe('buildView', () => {
     expect(vm.mode).toBe('live');
   });
 
+  it('a punch-in counts what it keeps against its own window, not the whole take', () => {
+    const base = createTake(1, 'Take 1', 'live');
+    const s = reduce(reduce(allowed(), { type: 'add', take: base }), { type: 'cue', cue: 'sail' });
+    const run = { ...live('live', frame('performing', { sceneS: 9 })), punch: { fromS: 4, toS: 8 } };
+    const vm = buildView(input({ studio: s, live: run }));
+    expect(vm.kept).toMatchObject({ written: 120, total: 120 });
+    const full = buildView(input({ studio: allowed(), live: live('live', frame('performing', { sceneS: 3 })) }));
+    expect(full.kept).toMatchObject({ written: 90, total: 600 });
+  });
+
+  it('when the signal is lost the camera card says it is looking again', () => {
+    const vm = buildView(input({ studio: allowed(), live: live('live', frame('performing', { sceneS: 8, gate: gate('no-signal') })) }));
+    expect(vm.camera.line).toBe('Looking for your chest again');
+    expect(vm.lamp.why).toBe('ON · Signal lost');
+  });
+
   it('opening with validation 7 asks for the chest and keeps the lamp dark', () => {
     const vm = buildView(input({ studio: allowed(), live: live('live', frame('opening', { gate: gate('no-signal', 7) })) }));
     expect(vm.camera.line).toBe('Finding you');
@@ -67,6 +83,12 @@ describe('buildView', () => {
     expect(vm.mode).toBe('playback');
     expect(vm.lamp).toMatchObject({ sign: 'CAMERA OFF', lit: false });
     expect(vm.lanes[0]).toMatchObject({ id: 1, key: 1, slot: 'b', onAir: true });
+  });
+
+  it('the scene tag says Playing only while the clock runs', () => {
+    const s = reduce(allowed(), { type: 'add', take: createTake(1, 'Take 1', 'live') });
+    expect(buildView(input({ studio: s, play: { s: 5, playing: true } })).sceneTag).toBe('Playing Take 1');
+    expect(buildView(input({ studio: s, play: { s: 5, playing: false } })).sceneTag).toBe('Take 1 on air');
   });
 
   it('an error while a take was running says it was discarded and turns the lamp off', () => {

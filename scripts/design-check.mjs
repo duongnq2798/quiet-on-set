@@ -89,7 +89,7 @@ try {
         }
         return [...new Set(found)].slice(0, 12);
       });
-      await page.addScriptTag({ content: axeSource });
+      await page.evaluate(axeSource); // CDP evaluate, so the page keeps its own CSP (an inline script tag would be refused)
       const axe = await page.evaluate(async () => {
         const r = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa'] } });
         return r.violations.map((v) => `${v.id} (${v.nodes.length}): ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`);

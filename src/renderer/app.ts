@@ -1,194 +1,400 @@
-// Bench: drives one take end to end (live or sample) through the real pipeline. Plan 2 replaces the UI.
+// The controller: studio state, one take run at a time, playback and the final cut, keys and focus.
+// Everything shown comes from buildView(); views only draw it.
 import sampleData from '../../assets/sample-take.json';
-import { WindVoice } from './audio/wind';
-import { calibrate } from './breath/calibrator';
-import { BreathEngine } from './breath/engine';
-import type { GateReading } from './breath/gate';
-import { FLOW, TakeFlow } from './take/flow';
-import { TakeRecorder } from './take/recorder';
+import type { ChestSample, PreviewFrame, TakeStatus } from '../shared/ipc';
+import { AbMixer } from './audio/mixer';
+import { bellDue, Sfx, waterGain } from './audio/sfx';
+import { cueById } from './scene/cues';
+import { ERRORS, type ErrorState } from './studio/errors';
+import { keyAction, type KeyAction } from './studio/keys';
+import {
+  canPunch, canRecord, canSample, initialStudio, onAirTake, reduce,
+  type StudioAction, type StudioState,
+} from './studio/studio';
+import { applyPunch, punchWindow } from './take/punchIn';
+import { TakeRunner } from './take/runner';
 import { SampleFeed, type SampleTake } from './take/sampleFeed';
-import { createTake, gatedAt, reasonOf, TAKE, windAt, type Take } from './take/take';
-import type { ChestSample, TakeStatus } from '../shared/ipc';
+import { createTake, TAKE, windAt, type Take } from './take/take';
+import { byId } from './ui/dom';
+import { Screen } from './ui/screen';
+import { buildView } from './ui/viewModel';
 
-const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const statusEl = $('status'), lightEl = $('light'), phaseEl = $('phase'), windBar = $('wind-bar'), takesEl = $('takes');
-const recordBtn = $<HTMLButtonElement>('record'), stopBtn = $<HTMLButtonElement>('stop'), sampleBtn = $<HTMLButtonElement>('sample');
-const preview = $<HTMLCanvasElement>('preview').getContext('2d')!;
-const plotCanvas = $<HTMLCanvasElement>('plot');
-const plot = plotCanvas.getContext('2d')!;
+const SAMPLE_PUNCH_OFFSET_MS = 14_000;
+const RENDER_MS = 1000 / 30;
+const DELETE_ARM_MS = 3000;
 
-const VALIDATION_TEXT: Record<number, string> = {
-  1: 'No face found', 2: 'More than one face', 3: 'Center your face', 5: 'Too dark', 6: 'Too bright',
-  7: 'Show more of your chest', 10: 'Camera adjusting', 11: 'Frame rate too low', 12: 'Too much movement',
-  13: 'Move back a little', 14: 'Move closer', 15: 'Lower the camera or sit up', 16: 'Raise the camera', 17: 'Face the camera',
-};
-const ERROR_TEXT: Record<string, string> = {
-  'no-key': 'No API key. Add PRESAGE_API_KEY to .env, or try the sample take.',
-  auth: 'The API key was rejected.',
-  credits: 'SmartSpectra credits are used up. Try the sample take.',
-  network: 'Could not reach Presage. Check the connection and try again.',
-  camera: 'Camera unavailable. Close other apps using it, and allow desktop apps to use the camera in Windows Settings › Privacy › Camera.',
-  'start-timeout': 'The camera did not start within 30 s. Try again.',
-  sdk: 'The SDK stopped with an error. Try again.',
-};
-const gateText = (g: GateReading) =>
-  g.reason === 'still' ? 'Hold still, don’t talk'
-    : g.reason === 'validation' ? VALIDATION_TEXT[g.validation] ?? 'Adjust your framing'
-      : g.reason === 'no-signal' ? (VALIDATION_TEXT[g.validation] ?? 'Signal lost') : '';
+interface Run {
+  mode: 'live' | 'sample-run';
+  runner: TakeRunner;
+  feed: SampleFeed | null;
+  punch: { fromS: number; toS: number; baseId: number } | null;
+  preview: PreviewFrame | null;
+  frameWind: number;
+}
 
-interface Active { mode: 'live' | 'sample'; flow: TakeFlow; engine: BreathEngine; take: Take; recorder: TakeRecorder; feed: SampleFeed | null; calibrated: boolean; calStartT: number | null }
-let active: Active | null = null;
-let playing: { take: Take; startAt: number } | null = null;
-const takes: Take[] = [];
-const trace: ChestSample[] = [];
-let insights = 0;
-let hasKey = true;
-let audio: { ctx: AudioContext; voice: WindVoice } | null = null;
+let studio: StudioState = initialStudio();
+let hasKey = false;
+let run: Run | null = null;
+let error: ErrorState | null = null;
+let nextId = 1;
+let deleteArmed: number | null = null;
+const play = { s: 0, playing: false, startedAt: 0, startS: 0 };
+let audio: { ctx: AudioContext; mixer: AbMixer; sfx: Sfx | null } | null = null;
+let lastBellS: number | null = null;
 
-function ensureAudio() {
+const screen = new Screen({
+  cue: (id) => dispatch({ type: 'cue', cue: id }),
+  select: (id) => { dispatch({ type: 'select', id }); },
+  remove: (id) => removeTake(id),
+  seek: (s) => seek(s),
+});
+
+const $btn = (id: string) => byId<HTMLButtonElement>(id);
+
+// ---------- audio ----------
+function ensureAudio(): void {
   if (!audio) {
     const ctx = new AudioContext();
-    audio = { ctx, voice: new WindVoice(ctx, ctx.destination) };
+    audio = { ctx, mixer: new AbMixer(ctx, ctx.destination), sfx: null };
   }
   void audio.ctx.resume();
-  return audio.voice;
 }
 
-function setStatus(text: string) { statusEl.textContent = text; }
-function setButtons(busy: boolean) { recordBtn.disabled = busy || !hasKey; sampleBtn.disabled = busy; stopBtn.disabled = !busy; }
+// ---------- state ----------
+function dispatch(a: StudioAction): void {
+  const before = studio;
+  studio = reduce(studio, a);
+  if (studio.screen !== 'final' && before.screen === 'final') stopFinal();
+  kick();
+}
 
-function begin(mode: 'live' | 'sample') {
-  if (active) return;
+function busyEnv() {
+  return { hasKey, busy: run !== null };
+}
+
+function seek(s: number): void {
+  if (run || studio.screen !== 'studio') return;
+  play.s = Math.min(TAKE.durationS, Math.max(0, s));
+  play.startS = play.s;
+  play.startedAt = performance.now();
+  kick();
+}
+
+function togglePlay(): void {
+  if (run || !onAirTake(studio)) return;
   ensureAudio();
-  const flow = new TakeFlow();
-  const engine = new BreathEngine();
-  const take = createTake(takes.length + 1, `Take ${takes.length + 1}`, mode);
-  active = { mode, flow, engine, take, recorder: new TakeRecorder(take), feed: null, calibrated: false, calStartT: null };
-  trace.length = 0;
-  flow.open(performance.now());
-  setButtons(true);
-  if (mode === 'sample') {
-    active.feed = new SampleFeed(sampleData as SampleTake);
-    active.feed.start(performance.now());
-    setStatus('PLAYBACK · not a live signal');
+  if (play.playing) {
+    play.playing = false;
   } else {
-    void window.qos.startTake().then((ok) => { if (!ok && active?.mode === 'live') finish(false); });
+    if (play.s >= TAKE.durationS - 0.01) play.s = 0;
+    play.playing = true;
+    play.startS = play.s;
+    play.startedAt = performance.now();
   }
+  kick();
 }
 
-function finish(keep: boolean) {
-  const a = active;
-  if (!a) return;
-  active = null;
-  if (a.mode === 'live') void window.qos.stopTake();
-  if (keep) takes.push(a.take);
-  audio?.voice.set(0);
-  setButtons(false);
-  lightEl.className = 'light off';
-  lightEl.textContent = 'CAMERA OFF';
-  preview.clearRect(0, 0, preview.canvas.width, preview.canvas.height);
-  renderTakes();
+// ---------- runs ----------
+function startRun(kind: 'live' | 'sample' | 'punch'): void {
+  if (run) return;
+  const env = busyEnv();
+  if (kind === 'live' && !canRecord(studio, env).ok) return;
+  if (kind === 'sample' && !canSample(studio, env).ok) return;
+  if (kind === 'punch' && !canPunch(studio, env).ok) return;
+  ensureAudio();
+  error = null;
+  play.playing = false;
+
+  let punch: Run['punch'] = null;
+  let source: 'live' | 'sample' = kind === 'sample' ? 'sample' : 'live';
+  if (kind === 'punch') {
+    const base = onAirTake(studio)!;
+    const cue = cueById(studio.punchCue)!;
+    const w = punchWindow(cue.atS);
+    punch = { ...w, baseId: base.id };
+    source = base.source;
+  }
+  const take = createTake(nextId, `Take ${nextId}`, source);
+  const runner = punch ? new TakeRunner(take, punch.fromS, punch.toS) : new TakeRunner(take);
+  const mode = source === 'live' ? 'live' : 'sample-run';
+  const now = performance.now();
+  runner.open(now);
+  let feed: SampleFeed | null = null;
+  if (mode === 'sample-run') {
+    feed = new SampleFeed(sampleData as SampleTake, 1500, punch ? SAMPLE_PUNCH_OFFSET_MS : 0);
+    feed.start(now);
+  }
+  run = { mode, runner, feed, punch, preview: null, frameWind: 0 };
+  if (mode === 'live') {
+    const mine = run;
+    void window.qos.startTake().then((ok) => {
+      if (!ok && run === mine) discardRun(false); // the error status (if any) has already been shown
+    });
+  }
+  kick();
+  requestAnimationFrame(() => byId('stop').focus());
 }
 
-function renderTakes() {
-  takesEl.replaceChildren(...takes.map((t) => {
-    const b = document.createElement('button');
-    b.textContent = `Play ${t.label}${t.source === 'sample' ? ' (sample)' : ''}`;
-    b.addEventListener('click', () => { ensureAudio(); playing = { take: t, startAt: performance.now() }; });
-    return b;
-  }));
+/** Stop, Esc, an error, or the SDK stopping early: nothing of the take is kept (spec §7). */
+function discardRun(callStop = true): void {
+  const r = run;
+  if (!r) return;
+  run = null;
+  if (r.mode === 'live' && callStop) void window.qos.stopTake();
+  audio?.mixer.silence();
+  kick();
 }
 
-function onSample(s: ChestSample, arrival: number) {
-  if (!active) return;
-  active.engine.pushSample(s, arrival);
-  trace.push(s);
-  while (trace.length && trace[0].tMs < s.tMs - 10_000) trace.shift();
+function finishRun(r: Run): void {
+  run = null;
+  if (r.mode === 'live') void window.qos.stopTake();
+  audio?.mixer.silence();
+  const take = r.runner.take;
+  let added: Take = take;
+  if (r.punch) {
+    const base = studio.takes.find((t) => t.id === r.punch!.baseId);
+    if (!base) { kick(); return; } // the base was deleted meanwhile; nothing to punch into
+    added = applyPunch(base, take, r.punch.fromS, r.punch.toS, nextId, `Take ${nextId}`);
+  }
+  nextId++;
+  dispatch({ type: 'add', take: added });
+  play.s = 0;
+  play.startS = 0;
+  kick();
+  focusLaneOrRecord(added.id);
 }
 
-window.qos.onStatus((s: TakeStatus) => {
-  if (s.phase === 'error') { // shown even if the take already closed
-    setStatus(ERROR_TEXT[s.errorKind ?? 'sdk']);
-    if (active?.mode === 'live') finish(false);
+// ---------- final cut ----------
+function startFinal(): void {
+  ensureAudio();
+  stopFinal();
+  audio!.sfx = new Sfx(audio!.ctx, audio!.ctx.destination);
+  lastBellS = null;
+  play.s = 0;
+  play.startS = 0;
+  play.startedAt = performance.now();
+  play.playing = true;
+  kick();
+}
+
+function stopFinal(): void {
+  audio?.sfx?.dispose();
+  if (audio) audio.sfx = null;
+  play.playing = false;
+}
+
+// ---------- deleting ----------
+function removeTake(id: number): void {
+  if (run) return;
+  const idx = studio.takes.findIndex((t) => t.id === id);
+  dispatch({ type: 'delete', id, now: performance.now() });
+  if (!onAirTake(studio)) play.playing = false;
+  const next = studio.takes[Math.min(idx, studio.takes.length - 1)];
+  focusLaneOrRecord(next?.id ?? null);
+}
+
+function deleteAll(): void {
+  const now = performance.now();
+  if (deleteArmed === null || now > deleteArmed) {
+    deleteArmed = now + DELETE_ARM_MS;
+    kick();
     return;
   }
-  if (!active || active.mode !== 'live') return;
-  if (s.phase === 'running') active.flow.running(performance.now());
-  if (s.phase === 'stopped' && active.flow.view(performance.now()).phase !== 'done') { setStatus('Stopped.'); finish(false); }
-});
-window.qos.onSample((s) => onSample(s, performance.now()));
-window.qos.onValidation((code) => active?.engine.pushValidation(code));
-window.qos.onInsights((n) => { insights = n; });
-window.qos.onPreview((f) => {
-  if (active?.mode !== 'live') return;
-  const img = new ImageData(new Uint8ClampedArray(f.rgba), f.w, f.h);
-  preview.canvas.width = f.w;
-  preview.canvas.height = f.h;
-  preview.putImageData(img, 0, 0);
-});
-
-recordBtn.addEventListener('click', () => begin('live'));
-sampleBtn.addEventListener('click', () => begin('sample'));
-stopBtn.addEventListener('click', () => finish(false));
-window.addEventListener('keydown', (e) => { if (e.key === 'Escape') finish(false); });
-void window.qos.hasKey().then((has) => { hasKey = has; setButtons(active !== null); if (!has) setStatus(ERROR_TEXT['no-key']); });
-
-function drawPlot() {
-  const w = plotCanvas.width, h = plotCanvas.height;
-  plot.clearRect(0, 0, w, h);
-  if (trace.length < 2) return;
-  const t1 = trace[trace.length - 1].tMs, t0 = t1 - 10_000;
-  let lo = Infinity, hi = -Infinity;
-  for (const s of trace) { lo = Math.min(lo, s.chest); hi = Math.max(hi, s.chest); }
-  const span = hi - lo || 1;
-  plot.strokeStyle = '#8fc3e8';
-  plot.beginPath();
-  trace.forEach((s, i) => {
-    const x = ((s.tMs - t0) / 10_000) * w, y = h - ((s.chest - lo) / span) * (h - 20) - 10;
-    if (i) plot.lineTo(x, y); else plot.moveTo(x, y);
-  });
-  plot.stroke();
+  deleteArmed = null;
+  play.playing = false;
+  dispatch({ type: 'delete-all' });
+  $btn('record').focus();
 }
 
-function frame(now: number) {
-  let wind = 0;
-  if (active) {
-    const a = active;
-    if (a.feed) {
-      const p = a.feed.poll(now);
-      if (p.running) a.flow.running(now);
-      for (const code of p.validation) a.engine.pushValidation(code);
-      for (const s of p.samples) onSample(s, now);
+// ---------- focus ----------
+function focusLaneOrRecord(id: number | null): void {
+  requestAnimationFrame(() => {
+    const cap = id === null ? null : document.querySelector<HTMLButtonElement>(`.keycap[data-id="${id}"]`);
+    (cap ?? (canRecord(studio, busyEnv()).ok ? $btn('record') : $btn('sample'))).focus();
+  });
+}
+
+// ---------- IPC ----------
+window.qos.onStatus((s: TakeStatus) => {
+  if (s.phase === 'error') {
+    const wasLive = run?.mode === 'live';
+    error = { kind: s.errorKind ?? 'sdk', detail: s.detail ?? null, discarded: wasLive };
+    if (wasLive) discardRun(false);
+    kick();
+    requestAnimationFrame(() => byId('err-action').focus());
+    return;
+  }
+  if (!run || run.mode !== 'live') return;
+  if (s.phase === 'running') run.runner.running(performance.now());
+  if (s.phase === 'stopped' && !run.runner.done) discardRun(false);
+});
+window.qos.onSample((s: ChestSample) => { if (run?.mode === 'live') run.runner.sample(s, performance.now()); });
+window.qos.onValidation((code) => { if (run?.mode === 'live') run.runner.validation(code); });
+window.qos.onInsights((n) => { if (run?.mode === 'live') run.runner.insights(n); });
+window.qos.onPreview((f) => { if (run?.mode === 'live') { run.preview = f; kick(); } });
+void window.qos.hasKey().then((has) => { hasKey = has; kick(); });
+
+// ---------- buttons ----------
+const on = (id: string, fn: () => void) => byId(id).addEventListener('click', () => { ensureAudio(); fn(); });
+on('allow', () => { dispatch({ type: 'allow' }); focusLaneOrRecord(null); });
+on('decline', () => { dispatch({ type: 'decline' }); requestAnimationFrame(() => $btn('sample').focus()); });
+on('consent-open', () => { dispatch({ type: 'reopen-consent' }); requestAnimationFrame(() => $btn('allow').focus()); });
+on('consent-close', () => { dispatch({ type: 'close-consent' }); focusLaneOrRecord(null); });
+on('record', () => startRun('live'));
+on('sample', () => startRun('sample'));
+on('stop', () => discardRun());
+on('play', togglePlay);
+on('ab-a', () => dispatch({ type: 'slot', slot: 'a' }));
+on('ab-b', () => dispatch({ type: 'slot', slot: 'b' }));
+on('punch-btn', () => startRun('punch'));
+on('keep', () => {
+  const t = onAirTake(studio);
+  if (!t) return;
+  dispatch({ type: 'keep', id: t.id });
+  startFinal();
+  requestAnimationFrame(() => $btn('replay').focus());
+});
+on('replay', startFinal);
+on('final-back', () => { dispatch({ type: 'leave-final' }); focusLaneOrRecord(studio.kept); });
+on('delete-all', deleteAll);
+on('undo-btn', () => { dispatch({ type: 'undo' }); focusLaneOrRecord(null); });
+on('err-close', () => { error = null; kick(); focusLaneOrRecord(null); });
+on('err-action', () => {
+  const kind = error ? ERRORS[error.kind].action : 'retry';
+  error = null;
+  startRun(kind === 'sample' ? 'sample' : 'live');
+  kick();
+});
+byId('ab').addEventListener('keydown', (e) => {
+  if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+  e.preventDefault();
+  const slot = studio.onAir === 'a' ? 'b' : 'a';
+  dispatch({ type: 'slot', slot });
+  $btn(`ab-${studio.onAir}`).focus();
+});
+
+// ---------- keys ----------
+function act(a: KeyAction): boolean {
+  switch (a) {
+    case 'record': startRun('live'); return true;
+    case 'stop': discardRun(); return true;
+    case 'play': togglePlay(); return true;
+    case 'slot-a': dispatch({ type: 'slot', slot: 'a' }); return true;
+    case 'slot-b': dispatch({ type: 'slot', slot: 'b' }); return true;
+    case 'punch': startRun('punch'); return true;
+    case 'close':
+      if (studio.screen === 'final') { dispatch({ type: 'leave-final' }); focusLaneOrRecord(studio.kept); }
+      else { dispatch({ type: 'close-consent' }); focusLaneOrRecord(null); }
+      return true;
+    case 'select-1': case 'select-2': case 'select-3': case 'select-4': {
+      const t = studio.takes[Number(a.slice(-1)) - 1];
+      if (t) dispatch({ type: 'select', id: t.id });
+      return !!t;
     }
-    const v = a.flow.view(now);
-    const f = a.engine.step(now);
-    if (v.phase === 'calibrating' && a.calStartT === null) a.calStartT = a.engine.lastSampleTMs;
-    if (v.phase !== 'opening' && v.phase !== 'calibrating' && !a.calibrated) {
-      a.calibrated = true;
-      if (a.calStartT !== null) a.engine.setCalibration(calibrate(a.engine.slopesSince(a.calStartT), a.calStartT));
+    default: return false;
+  }
+}
+
+window.addEventListener('keydown', (e) => {
+  const t = e.target as Element | null;
+  const target = t instanceof HTMLButtonElement || t instanceof HTMLElement && t.tagName === 'SUMMARY' ? 'button'
+    : t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement ? 'field' : 'other';
+  if (e.key === 'Escape' && error && !run && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    e.preventDefault();
+    error = null;
+    kick();
+    focusLaneOrRecord(null);
+    return;
+  }
+  const a = keyAction({ key: e.key, ctrlKey: e.ctrlKey, metaKey: e.metaKey, altKey: e.altKey, repeat: e.repeat, target },
+    { live: run !== null, screen: studio.screen });
+  if (a === null) return;
+  ensureAudio();
+  if (act(a)) e.preventDefault();
+});
+
+// ---------- the loop ----------
+let looping = false;
+let lastFrame = 0;
+let lastRender = 0;
+
+function kick(): void {
+  if (looping) return;
+  looping = true;
+  lastFrame = performance.now();
+  requestAnimationFrame(loop);
+}
+
+function needsLoop(now: number): boolean {
+  return run !== null || play.playing || studio.undo !== null || (deleteArmed !== null && now < deleteArmed);
+}
+
+function loop(now: number): void {
+  const dtS = Math.min(0.1, Math.max(0, (now - lastFrame) / 1000));
+  lastFrame = now;
+  if (deleteArmed !== null && now > deleteArmed) deleteArmed = null;
+  if (studio.undo) studio = reduce(studio, { type: 'tick', now });
+
+  let liveInput = null;
+  if (run) {
+    const r = run;
+    if (r.feed) {
+      const p = r.feed.poll(now);
+      if (p.running) r.runner.running(now);
+      for (const c of p.validation) r.runner.validation(c);
+      for (const s of p.samples) r.runner.sample(s, now);
     }
-    if (v.phase === 'countdown' || v.phase === 'performing') wind = f.wind;
-    if (v.phase === 'performing' && v.sceneS !== null) a.recorder.write(v.sceneS, f.wind, reasonOf(f.gate), f.gate.validation);
-    const quiet = f.gate.state !== 'ok';
-    lightEl.className = `light ${v.phase === 'opening' ? 'off' : quiet ? 'quiet' : 'ok'}`;
-    lightEl.textContent = v.phase === 'opening' ? `CAMERA ON · ${f.gate.validation ? VALIDATION_TEXT[f.gate.validation] ?? 'Adjust your framing' : 'framing'}` : quiet ? `QUIET ON SET · ${gateText(f.gate)}` : 'ROLLING';
-    const cal = a.engine.calibration;
-    phaseEl.textContent = v.phase === 'calibrating' ? `Calibrating: breathe in, then out (${((FLOW.calibrateMs - v.phaseElapsedMs) / 1000).toFixed(1)} s)`
-      : v.phase === 'countdown' ? `${Math.ceil((FLOW.countdownMs - v.phaseElapsedMs) / 1000)}…`
-        : v.phase === 'performing' ? `Scene ${v.sceneS!.toFixed(1)} / ${TAKE.durationS} s · polarity ${cal.polarity} scale ${cal.scale.toFixed(2)}${cal.confident ? '' : ' (default)'} · insights ${insights}`
-          : v.phase === 'opening' ? `Opening camera… ${(v.phaseElapsedMs / 1000).toFixed(0)} s` : v.phase;
-    if (v.phase === 'done') { a.recorder.finish(); setStatus(`${a.take.label} recorded.`); finish(true); }
-  } else if (playing) {
-    const s = (now - playing.startAt) / 1000;
-    if (s >= TAKE.durationS) { playing = null; phaseEl.textContent = 'Idle'; }
-    else {
-      wind = windAt(playing.take, s);
-      phaseEl.textContent = `Playing ${playing.take.label} · ${s.toFixed(1)} s${gatedAt(playing.take, s) ? ' · (gated here)' : ''}`;
+    const frame = r.runner.step(now);
+    r.frameWind = frame.wind;
+    if (r.runner.done) {
+      finishRun(r);
+    } else {
+      liveInput = { mode: r.mode, frame, take: r.runner.take, trace: r.runner.trace, preview: r.preview, punch: r.punch };
     }
   }
-  audio?.voice.set(wind);
-  windBar.style.width = `${Math.min(100, (wind / 1.2) * 100)}%`;
-  drawPlot();
-  requestAnimationFrame(frame);
+
+  if (play.playing) {
+    play.s = play.startS + (now - play.startedAt) / 1000;
+    if (play.s >= TAKE.durationS) {
+      play.s = TAKE.durationS;
+      play.playing = false;
+    }
+  }
+
+  // Sound: live wind on B while a take runs; A/B at the playhead in playback; bell and water in the final cut.
+  if (audio) {
+    if (run) {
+      audio.mixer.onAir('b');
+      audio.mixer.set(0, run.frameWind);
+    } else if (play.playing) {
+      const wa = studio.a === null ? 0 : windOf(studio.a);
+      const wb = studio.b === null ? 0 : windOf(studio.b);
+      audio.mixer.onAir(studio.onAir);
+      audio.mixer.set(wa, wb);
+      if (audio.sfx) {
+        if (bellDue(lastBellS, play.s)) audio.sfx.bell();
+        audio.sfx.water(waterGain(play.s));
+      }
+      lastBellS = play.s;
+    } else {
+      audio.mixer.silence();
+      audio.sfx?.water(0);
+    }
+  }
+
+  if (now - lastRender >= RENDER_MS - 1 || !needsLoop(now)) {
+    const vm = buildView({ studio, env: busyEnv(), live: liveInput, play: { s: play.s, playing: play.playing }, error, now });
+    screen.render(vm, { deleteArmed }, Math.min(0.1, (now - lastRender) / 1000), now);
+    lastRender = now;
+  }
+  if (needsLoop(now)) requestAnimationFrame(loop);
+  else looping = false;
 }
-requestAnimationFrame(frame);
+
+function windOf(id: number): number {
+  const t = studio.takes.find((x) => x.id === id);
+  return t ? windAt(t, play.s) : 0;
+}
+
+// The first paint, before any input.
+kick();

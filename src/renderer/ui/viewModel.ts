@@ -36,7 +36,7 @@ export interface ViewModel {
   sceneS: number | null;
   wind: number;
   trace: ChestSample[] | null;
-  kept: { written: number; lightShare: number; insights: number } | null;
+  kept: { written: number; total: number; lightShare: number; insights: number } | null;
   numbers: { label: string; values: Float32Array; reasons: Uint8Array; litS: number } | null;
   log: LogRow[];
   lanes: LaneView[];
@@ -118,7 +118,8 @@ export function buildView(input: BuildInput): ViewModel {
   const camOn = live?.mode === 'live';
   const camera: ViewModel['camera'] = camOn
     ? {
-      on: true, title: 'Camera on', line: phase === 'opening' ? 'Finding you' : 'Reading your chest',
+      on: true, title: 'Camera on',
+      line: phase === 'opening' ? 'Finding you' : f!.gate.reason === 'no-signal' ? 'Looking for your chest again' : 'Reading your chest',
       preview: live!.preview, hint: validationHint(f!.gate.validation),
     }
     : {
@@ -142,11 +143,12 @@ export function buildView(input: BuildInput): ViewModel {
   let kept: ViewModel['kept'] = null;
   if (live) {
     const from = live.punch?.fromS ?? 0;
-    const written = phase === 'performing' && f!.sceneS !== null ? Math.max(0, Math.floor((f!.sceneS - from) * TAKE.fps)) : 0;
+    const total = Math.round(((live.punch?.toS ?? TAKE.durationS) - from) * TAKE.fps);
+    const written = phase === 'performing' && f!.sceneS !== null ? Math.min(total, Math.max(0, Math.floor((f!.sceneS - from) * TAKE.fps))) : 0;
     const start = frameIndex(from);
     let n = 0;
     for (let i = start; i < start + written; i++) if (live.take.reasons[i] >= 1 && live.take.reasons[i] <= 3) n++;
-    kept = { written, lightShare: written ? n / written : 0, insights: live.take.insights };
+    kept = { written, total, lightShare: written ? n / written : 0, insights: live.take.insights };
   }
 
   let lanes = lanesOf(s);
@@ -187,8 +189,8 @@ export function buildView(input: BuildInput): ViewModel {
     playbackTag: mode === 'sample-run' || ((mode === 'playback' || mode === 'final') && air?.source === 'sample'),
     sceneTag: mode === 'live' ? (live!.punch ? `Punch-in on ${air?.label ?? 'the take'}` : 'Live take')
       : mode === 'sample-run' ? null
-        : mode === 'playback' ? `Playing ${air!.label}`
-          : mode === 'final' ? null : null,
+        : mode === 'playback' ? (input.play.playing ? `Playing ${air!.label}` : `${air!.label} on air`)
+          : null,
     sceneSay: mode === 'idle' ? { big: 'This scene has no wind yet', small: 'Breathe out, silently, and the sail fills.' }
       : phase === 'opening' ? { big: 'Find your frame', small: 'The scene waits for calibration and a 3 s count-in.' } : null,
     sceneS, wind,

@@ -41,3 +41,16 @@ for (const [pkg, file] of fontFiles) fs.copyFileSync(`node_modules/${pkg}/files/
 fs.copyFileSync('node_modules/@fontsource/urbanist/LICENSE', 'dist/styles/fonts/Urbanist-OFL.txt');
 fs.copyFileSync('node_modules/@fontsource/geist-mono/LICENSE', 'dist/styles/fonts/GeistMono-OFL.txt');
 fs.copyFileSync('src/renderer/index.html', 'dist/index.html');
+
+// Design harness (dev only; main never loads it): the same screen, drawn from design/data/takes.json.
+await build({
+  ...common,
+  entryPoints: ['src/renderer/preview/harness.ts'],
+  outfile: 'dist/preview.js',
+  platform: 'browser',
+  format: 'iife',
+  logLevel: 'warning',
+});
+const shell = fs.readFileSync('src/renderer/index.html', 'utf8');
+if (!shell.includes('<script src="renderer.js"></script>')) throw new Error('index.html lost its renderer script tag');
+fs.writeFileSync('dist/preview.html', shell.replace('<script src="renderer.js"></script>', '<script src="preview.js"></script>'));
