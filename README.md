@@ -65,27 +65,33 @@ The diagrams are HTML files in `docs/diagrams/`. `npm run diagrams` turns them b
 
 ## Run it
 
-Tested on Windows 10 x64 (Intel i5, integrated camera) with Node 24.12. The SmartSpectra Node SDK 3.5.0 also ships builds for macOS on Apple Silicon and Linux x64/ARM64, but this app has not been tried there.
+You need [Node.js](https://nodejs.org) 24 and [Git](https://git-scm.com). Tested on Windows 10 x64 (Intel i5, integrated camera) with Node 24.12. The SmartSpectra Node SDK 3.5.0 also ships builds for macOS on Apple Silicon and Linux x64/ARM64, but this app has not been tried there.
+
+### 1. Install and open the app
+
+Copy the whole block into a terminal (PowerShell, Command Prompt, Terminal on macOS, or bash) and press Enter:
 
 ```sh
-git clone <this repo>
-cd <the cloned folder>
+git clone https://github.com/duongnq2798/quiet-on-set.git
+cd quiet-on-set
 npm install
-```
-
-`npm install` downloads the SDK's native binaries for every platform, about 350 MB. If Electron fails to start afterwards, run `node node_modules/electron/install.js`.
-
-Then add your SmartSpectra API key. Get one at [physiology.presagetech.com](https://physiology.presagetech.com). Put it in a file named `.env` in the project folder:
-
-```
-PRESAGE_API_KEY=your-key-here
-```
-
-`.env` is git-ignored. Then:
-
-```sh
 npm start
 ```
+
+`npm install` downloads the SDK's native files for every platform, about 350 MB, so it takes a few minutes. When the app opens without a key, choose *No, play the sample* on the first screen: you can try the whole studio with a real recorded breath (see below).
+
+### 2. Use your own camera
+
+This needs a SmartSpectra API key. Get one at [physiology.presagetech.com](https://physiology.presagetech.com). Then, in the same terminal, inside the `quiet-on-set` folder, run this with `YOUR_KEY` replaced by your key:
+
+```sh
+node -e "require('fs').writeFileSync('.env', 'PRESAGE_API_KEY=YOUR_KEY\n')"
+npm start
+```
+
+The first line writes the key into a file named `.env` in the project folder. It is the same in every terminal. `.env` is git-ignored, so the key never ends up in a commit.
+
+**Electron does not start?** Run `node node_modules/electron/install.js`, then `npm start` again.
 
 **No key or no camera?** On the first screen, choose *No, play the sample*. The sample is a real chest trace recorded with the SDK on 19 December 2026. It runs through exactly the same pipeline as a live take and is labelled **PLAYBACK · not a live signal** the whole time. You can also play it later from the camera card.
 
