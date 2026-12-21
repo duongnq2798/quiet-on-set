@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiet on Set: what runs where, and what leaves the computer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #f7f5ec; display: flex; justify-content: center; padding: 24px; }
+    .diagram-container { width: 100%; max-width: 1280px; overflow-x: auto; }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="diagram-container">
+    <svg viewBox="0 0 1280 660" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="architecture-title architecture-desc">
+      <title id="architecture-title">What runs where, and what leaves the computer</title>
+      <desc id="architecture-desc">The SmartSpectra SDK reads the camera inside the Electron main process; the sandboxed page receives only the chest trace and a small framing preview, turns the trace into wind, sound and in-memory takes, and only the SDK talks to Presage, for the key check and credits.</desc>
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#50565d"/></marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0c693f"/></marker>
+        <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2b5266"/></marker>
+      </defs>
+      <rect width="100%" height="100%" fill="#f7f5ec"/>
+
+      <!-- zones -->
+      <rect x="16" y="32" width="1248" height="392" rx="10" fill="rgba(18,22,28,0.015)" stroke="#747b84" stroke-width="1" stroke-dasharray="6,4"/>
+      <rect x="32" y="25" width="132" height="14" rx="2" fill="#f7f5ec"/>
+      <text x="98" y="36" fill="#50565d" font-size="11" font-family="Geist Mono, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.14em">THIS COMPUTER</text>
+
+      <rect x="192" y="64" width="448" height="332" rx="8" fill="rgba(18,22,28,0.025)" stroke="rgba(18,22,28,0.14)" stroke-width="1"/>
+      <rect x="208" y="58" width="232" height="14" rx="2" fill="#f7f5ec"/>
+      <text x="324" y="69" fill="#50565d" font-size="10" font-family="Geist Mono, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.14em">MAIN PROCESS · HOLDS THE KEY</text>
+
+      <rect x="664" y="64" width="584" height="332" rx="8" fill="rgba(18,22,28,0.025)" stroke="rgba(18,22,28,0.14)" stroke-width="1"/>
+      <rect x="680" y="58" width="264" height="14" rx="2" fill="#f7f5ec"/>
+      <text x="812" y="69" fill="#50565d" font-size="10" font-family="Geist Mono, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.14em">THE PAGE · SANDBOXED · NO NETWORK</text>
+
+      <rect x="192" y="456" width="448" height="136" rx="8" fill="rgba(43,82,102,0.04)" stroke="rgba(43,82,102,0.30)" stroke-width="1"/>
+      <rect x="500" y="449" width="124" height="14" rx="2" fill="#f7f5ec"/>
+      <text x="562" y="460" fill="#2b5266" font-size="10" font-family="Geist Mono, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.14em">PRESAGE SERVERS</text>
+
+      <!-- arrows (drawn before nodes) -->
+      <line x1="160" y1="148" x2="214" y2="148" stroke="#50565d" stroke-width="1.4" marker-end="url(#arrow)"/>
+      <rect x="168" y="126" width="40" height="14" rx="2" fill="#f7f5ec"/>
+      <text x="188" y="137" fill="#50565d" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" letter-spacing="0.06em">VIDEO</text>
+
+      <line x1="384" y1="148" x2="454" y2="148" stroke="#0c693f" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
+      <rect x="396" y="126" width="48" height="14" rx="2" fill="#f7f5ec"/>
+      <text x="420" y="137" fill="#0c693f" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" letter-spacing="0.06em">TRACE</text>
+
+      <line x1="616" y1="148" x2="710" y2="148" stroke="#0c693f" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
+      <rect x="632" y="126" width="64" height="14" rx="2" fill="#f7f5ec"/>
+      <text x="664" y="137" fill="#0c693f" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" letter-spacing="0.06em">30 / SEC</text>
+
+      <line x1="904" y1="148" x2="998" y2="148" stroke="#0c693f" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
+      <rect x="928" y="126" width="44" height="14" rx="2" fill="#f7f5ec"/>
+      <text x="950" y="137" fill="#0c693f" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" letter-spacing="0.06em">WIND</text>
+
+      <line x1="808" y1="184" x2="808" y2="254" stroke="#50565d" stroke-width="1.4" marker-end="url(#arrow)"/>
+      <rect x="818" y="212" width="76" height="14" rx="2" fill="#f7f5ec"/>
+      <text x="856" y="223" fill="#50565d" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" letter-spacing="0.06em">600 / TAKE</text>
+
+      <path d="M 536,184 V 348 Q 536,356 544,356 H 1104 Q 1112,356 1112,348 V 330" fill="none" stroke="#50565d" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <rect x="632" y="334" width="64" height="14" rx="2" fill="#f7f5ec"/>
+      <text x="664" y="345" fill="#50565d" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" letter-spacing="0.06em">PREVIEW</text>
+
+      <line x1="256" y1="184" x2="256" y2="486" stroke="#2b5266" stroke-width="1.4" marker-end="url(#arrow-link)"/>
+      <rect x="266" y="300" width="68" height="14" rx="2" fill="#f7f5ec"/>
+      <text x="300" y="311" fill="#2b5266" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" letter-spacing="0.06em">KEY CHECK</text>
+
+      <path d="M 488,488 V 416 Q 488,408 480,408 H 352 Q 344,408 344,400 V 186" fill="none" stroke="#50565d" stroke-width="1.1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+      <rect x="354" y="300" width="88" height="14" rx="2" fill="#f7f5ec"/>
+      <text x="398" y="311" fill="#50565d" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" letter-spacing="0.06em">COUNTED ONLY</text>
+
+      <!-- nodes -->
+      <rect x="36" y="112" width="124" height="72" rx="6" fill="#f7f5ec"/>
+      <rect x="36" y="112" width="124" height="72" rx="6" fill="#fcfbf6" stroke="#12161c" stroke-width="1"/>
+      <text x="98" y="140" fill="#12161c" font-size="16" font-weight="600" font-family="Urbanist, system-ui, sans-serif" text-anchor="middle">Camera</text>
+      <text x="98" y="159" fill="#50565d" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">on only</text>
+      <text x="98" y="173" fill="#50565d" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">during a take</text>
+
+      <rect x="216" y="112" width="168" height="72" rx="6" fill="#f7f5ec"/>
+      <rect x="216" y="112" width="168" height="72" rx="6" fill="#cdead7" stroke="#0c693f" stroke-width="1.4"/>
+      <text x="300" y="143" fill="#12161c" font-size="16" font-weight="600" font-family="Urbanist, system-ui, sans-serif" text-anchor="middle">SmartSpectra SDK</text>
+      <text x="300" y="163" fill="#0c693f" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">asks for chest only</text>
+
+      <rect x="456" y="112" width="160" height="72" rx="6" fill="#f7f5ec"/>
+      <rect x="456" y="112" width="160" height="72" rx="6" fill="#fcfbf6" stroke="#12161c" stroke-width="1"/>
+      <text x="536" y="140" fill="#12161c" font-size="16" font-weight="600" font-family="Urbanist, system-ui, sans-serif" text-anchor="middle">Take session</text>
+      <text x="536" y="159" fill="#50565d" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">one SDK run a take</text>
+      <text x="536" y="173" fill="#50565d" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">stops at 34 s</text>
+
+      <rect x="712" y="112" width="192" height="72" rx="6" fill="#f7f5ec"/>
+      <rect x="712" y="112" width="192" height="72" rx="6" fill="#cdead7" stroke="#0c693f" stroke-width="1.4"/>
+      <text x="808" y="143" fill="#12161c" font-size="16" font-weight="600" font-family="Urbanist, system-ui, sans-serif" text-anchor="middle">Breath → wind</text>
+      <text x="808" y="163" fill="#0c693f" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">signal · gate · wind</text>
+
+      <rect x="1000" y="112" width="224" height="72" rx="6" fill="#f7f5ec"/>
+      <rect x="1000" y="112" width="224" height="72" rx="6" fill="#fcfbf6" stroke="#12161c" stroke-width="1"/>
+      <text x="1112" y="143" fill="#12161c" font-size="16" font-weight="600" font-family="Urbanist, system-ui, sans-serif" text-anchor="middle">Scene and sound</text>
+      <text x="1112" y="163" fill="#50565d" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">paper boat · Web Audio</text>
+
+      <rect x="712" y="256" width="192" height="72" rx="6" fill="#f7f5ec"/>
+      <rect x="712" y="256" width="192" height="72" rx="6" fill="#f0ede0" stroke="#12161c" stroke-width="1"/>
+      <text x="808" y="287" fill="#12161c" font-size="16" font-weight="600" font-family="Urbanist, system-ui, sans-serif" text-anchor="middle">Takes</text>
+      <text x="808" y="307" fill="#50565d" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">up to 4 · in memory</text>
+
+      <rect x="1000" y="256" width="224" height="72" rx="6" fill="#f7f5ec"/>
+      <rect x="1000" y="256" width="224" height="72" rx="6" fill="#fcfbf6" stroke="#12161c" stroke-width="1"/>
+      <text x="1112" y="284" fill="#12161c" font-size="16" font-weight="600" font-family="Urbanist, system-ui, sans-serif" text-anchor="middle">Framing preview</text>
+      <text x="1112" y="303" fill="#50565d" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">160 px · first 7 s</text>
+      <text x="1112" y="317" fill="#50565d" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">drawn, never saved</text>
+
+      <rect x="216" y="488" width="168" height="72" rx="6" fill="#f7f5ec"/>
+      <rect x="216" y="488" width="168" height="72" rx="6" fill="#dde8ee" stroke="#2b5266" stroke-width="1"/>
+      <text x="300" y="519" fill="#12161c" font-size="16" font-weight="600" font-family="Urbanist, system-ui, sans-serif" text-anchor="middle">Presage API</text>
+      <text x="300" y="539" fill="#2b5266" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">key · credits</text>
+
+      <rect x="456" y="488" width="160" height="72" rx="6" fill="#f7f5ec"/>
+      <rect x="456" y="488" width="160" height="72" rx="6" fill="#f7f5ec" stroke="#2b5266" stroke-width="1" stroke-dasharray="5,4"/>
+      <text x="536" y="516" fill="#12161c" font-size="16" font-weight="600" font-family="Urbanist, system-ui, sans-serif" text-anchor="middle">LLM insights</text>
+      <text x="536" y="535" fill="#2b5266" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">first one at ~41 s</text>
+      <text x="536" y="549" fill="#2b5266" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">takes end before</text>
+
+      <!-- notes -->
+      <text x="680" y="492" fill="#12161c" font-size="15" font-family="Urbanist, system-ui, sans-serif" font-weight="500">Video stays on this computer and is never saved.</text>
+      <text x="680" y="516" fill="#12161c" font-size="15" font-family="Urbanist, system-ui, sans-serif" font-weight="500">The page cannot reach the network or the API key.</text>
+      <text x="680" y="540" fill="#12161c" font-size="15" font-family="Urbanist, system-ui, sans-serif" font-weight="500">Takes live in memory. Closing the app deletes them.</text>
+      <text x="680" y="564" fill="#12161c" font-size="15" font-family="Urbanist, system-ui, sans-serif" font-weight="500">Insight texts are counted, never read or shown.</text>
+
+      <!-- legend -->
+      <line x1="192" y1="628" x2="228" y2="628" stroke="#0c693f" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
+      <text x="238" y="632" fill="#50565d" font-size="12" font-family="Geist Mono, monospace">the breath signal</text>
+      <line x1="432" y1="628" x2="468" y2="628" stroke="#50565d" stroke-width="1.4" marker-end="url(#arrow)"/>
+      <text x="478" y="632" fill="#50565d" font-size="12" font-family="Geist Mono, monospace">stays on this computer</text>
+      <line x1="712" y1="628" x2="748" y2="628" stroke="#2b5266" stroke-width="1.4" marker-end="url(#arrow-link)"/>
+      <text x="758" y="632" fill="#50565d" font-size="12" font-family="Geist Mono, monospace">network, SDK only</text>
+      <line x1="952" y1="628" x2="988" y2="628" stroke="#50565d" stroke-width="1.1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+      <text x="998" y="632" fill="#50565d" font-size="12" font-family="Geist Mono, monospace">counted, never shown</text>
+    </svg>
+  </div>
+</body>
+</html>

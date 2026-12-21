@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiet on Set: one take, from Record to the final cut</title>
+  <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #f7f5ec; display: flex; justify-content: center; padding: 24px; }
+    .diagram-container { width: 100%; max-width: 1280px; overflow-x: auto; }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="diagram-container">
+    <svg viewBox="0 0 1280 432" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="take-title take-desc">
+      <title id="take-title">One take, from Record to the final cut</title>
+      <desc id="take-desc">A take finds the performer, calibrates for 4 seconds, counts in for 3 seconds and plays a 20-second scene with cues at 6, 12 and 17 to 20 seconds; the camera then turns off and the take becomes a lane of wind that can be compared A/B, punched in over one cue, and kept for the final cut.</desc>
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#50565d"/></marker>
+        <pattern id="find" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="8" height="8" fill="#f0ede0"/>
+          <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(18,22,28,0.10)" stroke-width="3"/>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="#f7f5ec"/>
+
+      <!-- cue labels above the bar -->
+      <text x="668" y="80" fill="#12161c" font-size="13" font-family="Urbanist, system-ui, sans-serif" font-weight="600" text-anchor="middle">Sail fills · 6 s</text>
+      <text x="884" y="80" fill="#12161c" font-size="13" font-family="Urbanist, system-ui, sans-serif" font-weight="600" text-anchor="middle">Buoy bell · 12 s</text>
+      <text x="1118" y="80" fill="#12161c" font-size="13" font-family="Urbanist, system-ui, sans-serif" font-weight="600" text-anchor="middle">Water settles · 17–20 s</text>
+      <text x="40" y="44" fill="#50565d" font-size="11" font-family="Geist Mono, monospace" font-weight="500" letter-spacing="0.14em">PRESS RECORD (R)</text>
+
+      <!-- the take bar -->
+      <rect x="40" y="96" width="160" height="56" rx="6" fill="url(#find)" stroke="#747b84" stroke-width="1"/>
+      <text x="56" y="120" fill="#12161c" font-size="15" font-weight="600" font-family="Urbanist, system-ui, sans-serif">Finding you</text>
+      <text x="56" y="139" fill="#50565d" font-size="11" font-family="Geist Mono, monospace">not charged</text>
+
+      <rect x="200" y="96" width="144" height="56" fill="#dde8ee" stroke="#2b5266" stroke-width="1"/>
+      <text x="216" y="120" fill="#12161c" font-size="15" font-weight="600" font-family="Urbanist, system-ui, sans-serif">Calibrate</text>
+      <text x="216" y="139" fill="#2b5266" font-size="11" font-family="Geist Mono, monospace">4 s · breathe</text>
+
+      <rect x="344" y="96" width="108" height="56" fill="#f0ede0" stroke="#747b84" stroke-width="1"/>
+      <text x="360" y="120" fill="#12161c" font-size="15" font-weight="600" font-family="Urbanist, system-ui, sans-serif">Count-in</text>
+      <text x="360" y="139" fill="#50565d" font-size="11" font-family="Geist Mono, monospace">3 s</text>
+
+      <rect x="452" y="96" width="720" height="56" fill="#cdead7" stroke="#0c693f" stroke-width="1.4"/>
+      <rect x="1064" y="97" width="107" height="54" fill="rgba(12,105,63,0.12)"/>
+      <line x1="668" y1="88" x2="668" y2="152" stroke="#0c693f" stroke-width="1.4"/>
+      <line x1="884" y1="88" x2="884" y2="152" stroke="#0c693f" stroke-width="1.4"/>
+      <line x1="1064" y1="88" x2="1064" y2="152" stroke="#0c693f" stroke-width="1.4"/>
+      <text x="468" y="120" fill="#12161c" font-size="15" font-weight="600" font-family="Urbanist, system-ui, sans-serif">The scene</text>
+      <text x="468" y="139" fill="#0c693f" font-size="11" font-family="Geist Mono, monospace">20 s · exhale = wind</text>
+
+      <rect x="1184" y="96" width="72" height="56" rx="6" fill="#12161c"/>
+      <text x="1220" y="120" fill="#f7f5ec" font-size="13" font-weight="600" font-family="Urbanist, system-ui, sans-serif" text-anchor="middle">Camera</text>
+      <text x="1220" y="138" fill="#f7f5ec" font-size="13" font-weight="600" font-family="Urbanist, system-ui, sans-serif" text-anchor="middle">off</text>
+
+      <!-- camera-on span -->
+      <line x1="200" y1="176" x2="1172" y2="176" stroke="#747b84" stroke-width="1"/>
+      <line x1="200" y1="170" x2="200" y2="182" stroke="#747b84" stroke-width="1"/>
+      <line x1="1172" y1="170" x2="1172" y2="182" stroke="#747b84" stroke-width="1"/>
+      <rect x="474" y="168" width="424" height="16" rx="2" fill="#f7f5ec"/>
+      <text x="686" y="180" fill="#50565d" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">SDK reading: 27 s, hard stop at 34 s (about 1 credit)</text>
+
+      <!-- arrow from camera off to the lane -->
+      <path d="M 1220,152 V 200 Q 1220,208 1212,208 H 160 Q 152,208 152,216 V 246" fill="none" stroke="#50565d" stroke-width="1.4" marker-end="url(#arrow)"/>
+      <rect x="1052" y="186" width="104" height="14" rx="2" fill="#f7f5ec"/>
+      <text x="1104" y="197" fill="#50565d" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" letter-spacing="0.06em">BECOMES A LANE</text>
+
+      <!-- after the take -->
+      <rect x="40" y="248" width="264" height="120" rx="6" fill="#fcfbf6" stroke="#12161c" stroke-width="1"/>
+      <text x="56" y="276" fill="#12161c" font-size="17" font-weight="600" font-family="Urbanist, system-ui, sans-serif">The lane</text>
+      <text x="56" y="300" fill="#12161c" font-size="14" font-family="Urbanist, system-ui, sans-serif">600 wind values under the</text>
+      <text x="56" y="320" fill="#12161c" font-size="14" font-family="Urbanist, system-ui, sans-serif">cue sheet, hatched where the</text>
+      <text x="56" y="340" fill="#12161c" font-size="14" font-family="Urbanist, system-ui, sans-serif">light was on. Up to 4 takes.</text>
+
+      <rect x="328" y="248" width="248" height="120" rx="6" fill="#fcfbf6" stroke="#12161c" stroke-width="1"/>
+      <text x="344" y="276" fill="#12161c" font-size="17" font-weight="600" font-family="Urbanist, system-ui, sans-serif">A / B</text>
+      <text x="344" y="300" fill="#12161c" font-size="14" font-family="Urbanist, system-ui, sans-serif">Put two takes in slots A</text>
+      <text x="344" y="320" fill="#12161c" font-size="14" font-family="Urbanist, system-ui, sans-serif">and B, and switch between</text>
+      <text x="344" y="340" fill="#12161c" font-size="14" font-family="Urbanist, system-ui, sans-serif">them while the scene plays.</text>
+
+      <rect x="600" y="248" width="296" height="120" rx="6" fill="#fcfbf6" stroke="#12161c" stroke-width="1"/>
+      <text x="616" y="276" fill="#12161c" font-size="17" font-weight="600" font-family="Urbanist, system-ui, sans-serif">Punch in (P)</text>
+      <text x="616" y="300" fill="#12161c" font-size="14" font-family="Urbanist, system-ui, sans-serif">Pick one cue. The camera reads</text>
+      <text x="616" y="320" fill="#12161c" font-size="14" font-family="Urbanist, system-ui, sans-serif">you again for cue ± 2 s only, and</text>
+      <text x="616" y="340" fill="#12161c" font-size="14" font-family="Urbanist, system-ui, sans-serif">that window becomes a new take.</text>
+
+      <rect x="920" y="248" width="336" height="120" rx="6" fill="#cdead7" stroke="#0c693f" stroke-width="1.4"/>
+      <text x="936" y="276" fill="#12161c" font-size="17" font-weight="600" font-family="Urbanist, system-ui, sans-serif">Keep → final cut</text>
+      <text x="936" y="300" fill="#12161c" font-size="14" font-family="Urbanist, system-ui, sans-serif">Keep one take. The final cut plays</text>
+      <text x="936" y="320" fill="#12161c" font-size="14" font-family="Urbanist, system-ui, sans-serif">it back with the cue sounds, and the</text>
+      <text x="936" y="340" fill="#12161c" font-size="14" font-family="Urbanist, system-ui, sans-serif">take log says how it was made.</text>
+
+      <text x="40" y="408" fill="#50565d" font-size="12" font-family="Geist Mono, monospace">Esc stops a take at once: the camera turns off and nothing of that take is kept.</text>
+    </svg>
+  </div>
+</body>
+</html>

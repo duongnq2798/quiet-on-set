@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiet on Set: how a breath becomes wind</title>
+  <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #f7f5ec; display: flex; justify-content: center; padding: 24px; }
+    .diagram-container { width: 100%; max-width: 1280px; overflow-x: auto; }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="diagram-container">
+    <svg viewBox="0 48 1280 336" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="breath-to-wind-title breath-to-wind-desc">
+      <title id="breath-to-wind-title">How a breath becomes wind</title>
+      <desc id="breath-to-wind-desc">An exhale moves the chest, the SDK reports the chest trace, the app cleans it and checks the on-air light; with the light off the exhale becomes wind that fills the sail, and with the light on no wind is written and the reason is logged.</desc>
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#50565d"/></marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0c693f"/></marker>
+        <marker id="arrow-onset" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#be2323"/></marker>
+        <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="8" height="8" fill="#fbd3ce"/>
+          <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(190,35,35,0.22)" stroke-width="3"/>
+        </pattern>
+      </defs>
+      <rect x="0" y="48" width="1280" height="336" fill="#f7f5ec"/>
+
+      <!-- arrows -->
+      <line x1="200" y1="128" x2="246" y2="128" stroke="#50565d" stroke-width="1.4" marker-end="url(#arrow)"/>
+      <line x1="448" y1="128" x2="494" y2="128" stroke="#50565d" stroke-width="1.4" marker-end="url(#arrow)"/>
+      <line x1="696" y1="128" x2="742" y2="128" stroke="#50565d" stroke-width="1.4" marker-end="url(#arrow)"/>
+
+      <line x1="928" y1="128" x2="998" y2="128" stroke="#0c693f" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
+      <rect x="932" y="104" width="62" height="14" rx="2" fill="#f7f5ec"/>
+      <text x="963" y="115" fill="#0c693f" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" letter-spacing="0.06em">LIGHT OFF</text>
+
+      <line x1="836" y1="168" x2="836" y2="246" stroke="#be2323" stroke-width="1.4" marker-end="url(#arrow-onset)"/>
+      <rect x="846" y="200" width="58" height="14" rx="2" fill="#f7f5ec"/>
+      <text x="875" y="211" fill="#be2323" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" letter-spacing="0.06em">LIGHT ON</text>
+
+      <!-- nodes -->
+      <rect x="24" y="88" width="176" height="80" rx="6" fill="#f7f5ec"/>
+      <rect x="24" y="88" width="176" height="80" rx="6" fill="#fcfbf6" stroke="#12161c" stroke-width="1"/>
+      <text x="40" y="104" fill="#50565d" font-size="10" font-family="Geist Mono, monospace" letter-spacing="0.14em">1</text>
+      <text x="112" y="124" fill="#12161c" font-size="17" font-weight="600" font-family="Urbanist, system-ui, sans-serif" text-anchor="middle">You breathe out</text>
+      <text x="112" y="146" fill="#50565d" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">sitting still, quietly</text>
+
+      <rect x="248" y="88" width="200" height="80" rx="6" fill="#f7f5ec"/>
+      <rect x="248" y="88" width="200" height="80" rx="6" fill="#fcfbf6" stroke="#12161c" stroke-width="1"/>
+      <text x="264" y="104" fill="#50565d" font-size="10" font-family="Geist Mono, monospace" letter-spacing="0.14em">2</text>
+      <text x="348" y="124" fill="#12161c" font-size="17" font-weight="600" font-family="Urbanist, system-ui, sans-serif" text-anchor="middle">The SDK sees it</text>
+      <text x="348" y="144" fill="#50565d" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">chest rises and falls</text>
+      <text x="348" y="158" fill="#50565d" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">30 numbers a second</text>
+
+      <rect x="496" y="88" width="200" height="80" rx="6" fill="#f7f5ec"/>
+      <rect x="496" y="88" width="200" height="80" rx="6" fill="#fcfbf6" stroke="#12161c" stroke-width="1"/>
+      <text x="512" y="104" fill="#50565d" font-size="10" font-family="Geist Mono, monospace" letter-spacing="0.14em">3</text>
+      <text x="596" y="124" fill="#12161c" font-size="17" font-weight="600" font-family="Urbanist, system-ui, sans-serif" text-anchor="middle">Clean the trace</text>
+      <text x="596" y="144" fill="#50565d" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">drift removed, smoothed</text>
+      <text x="596" y="158" fill="#50565d" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">slope = breath speed</text>
+
+      <rect x="744" y="88" width="184" height="80" rx="6" fill="#f7f5ec"/>
+      <rect x="744" y="88" width="184" height="80" rx="6" fill="#cdead7" stroke="#0c693f" stroke-width="1.4"/>
+      <text x="760" y="104" fill="#0c693f" font-size="10" font-family="Geist Mono, monospace" letter-spacing="0.14em">4</text>
+      <text x="836" y="124" fill="#12161c" font-size="17" font-weight="600" font-family="Urbanist, system-ui, sans-serif" text-anchor="middle">On-air light?</text>
+      <text x="836" y="146" fill="#0c693f" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">is this really breath?</text>
+
+      <rect x="1000" y="88" width="256" height="80" rx="6" fill="#f7f5ec"/>
+      <rect x="1000" y="88" width="256" height="80" rx="6" fill="#cdead7" stroke="#0c693f" stroke-width="1.4"/>
+      <text x="1016" y="104" fill="#0c693f" font-size="10" font-family="Geist Mono, monospace" letter-spacing="0.14em">5</text>
+      <text x="1128" y="124" fill="#12161c" font-size="17" font-weight="600" font-family="Urbanist, system-ui, sans-serif" text-anchor="middle">Wind fills the sail</text>
+      <text x="1128" y="144" fill="#0c693f" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">exhale only · 0 to 1.2</text>
+      <text x="1128" y="158" fill="#0c693f" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">you see it and hear it</text>
+
+      <rect x="744" y="248" width="184" height="96" rx="6" fill="#f7f5ec"/>
+      <rect x="744" y="248" width="184" height="96" rx="6" fill="url(#hatch)" stroke="#be2323" stroke-width="1.2"/>
+      <text x="836" y="276" fill="#12161c" font-size="17" font-weight="600" font-family="Urbanist, system-ui, sans-serif" text-anchor="middle">No wind written</text>
+      <text x="836" y="298" fill="#12161c" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">framing is off,</text>
+      <text x="836" y="312" fill="#12161c" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">no signal for 0.3 s,</text>
+      <text x="836" y="326" fill="#12161c" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">or you moved or talked</text>
+
+      <!-- notes -->
+      <text x="24" y="276" fill="#12161c" font-size="16" font-family="Urbanist, system-ui, sans-serif" font-weight="500">Why a light? Talking moves the chest up to 6.5× more</text>
+      <text x="24" y="300" fill="#12161c" font-size="16" font-family="Urbanist, system-ui, sans-serif" font-weight="500">than a quiet breath, so one sentence would blow a gale.</text>
+      <text x="24" y="324" fill="#12161c" font-size="16" font-family="Urbanist, system-ui, sans-serif" font-weight="500">The light catches it, and the take keeps only breath.</text>
+
+      <text x="968" y="276" fill="#12161c" font-size="16" font-family="Urbanist, system-ui, sans-serif" font-weight="500">Each lit stretch, and why it lit,</text>
+      <text x="968" y="300" fill="#12161c" font-size="16" font-family="Urbanist, system-ui, sans-serif" font-weight="500">goes into the take log. Wind waits</text>
+      <text x="968" y="324" fill="#12161c" font-size="16" font-family="Urbanist, system-ui, sans-serif" font-weight="500">1.5 s more after the light goes off.</text>
+    </svg>
+  </div>
+</body>
+</html>

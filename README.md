@@ -1,6 +1,10 @@
 # Quiet on Set
 
-**A foley room where your breath is the wind.** Sit in front of the laptop camera and breathe out quietly. The Presage SmartSpectra SDK reads your chest, and the app turns each exhale into wind for a 20-second paper-boat scene. Record up to four takes, compare two of them A/B, punch in over one cue, and keep the one you like.
+**A foley room where your breath is the wind.**
+
+In film, a *foley artist* makes sounds by performing them: footsteps on gravel, a door, the wind. Quiet on Set lets you perform the wind with your breath. You sit in front of the laptop camera and breathe out slowly. The camera watches your chest rise and fall, and every exhale fills the sail of a paper boat and blows through the speakers. The microphone is never used: the camera alone does it, through the Presage SmartSpectra SDK.
+
+Then you work like a small recording studio. You record a few takes, compare two of them, re-record one moment, and keep the best one.
 
 An entry for the [DEV Presage SmartSpectra SDK Challenge](https://dev.to/challenges/presage-2026-12-09), in the Game / Interactive category. It is a desktop app built with Electron and TypeScript.
 
@@ -8,17 +12,35 @@ An entry for the [DEV Presage SmartSpectra SDK Challenge](https://dev.to/challen
 
 *A real take from 20 December 2026. The lane under the cues is the wind that was kept. Hatched stretches are where the on-air light came on: the camera lost framing, the signal dropped, or the performer moved or talked. No wind is written while the light is on.*
 
+## The idea in seven words
+
+These are the studio words the app uses. Each one is a real thing on the screen.
+
+| Word | What it means here |
+|---|---|
+| **Scene** | A 20-second paper-boat shot. It needs wind at the right moments. |
+| **Cue** | A marked moment in the scene: *Sail fills* at 6 s, *Buoy bell* at 12 s, *Water settles* from 17 to 20 s. |
+| **Take** | One performance of the whole scene with your breath. You can keep up to four. Each one is saved as a lane of wind under the cue sheet. |
+| **On-air light** | The app's honesty rule. Talking, shifting in the chair or leaving the frame moves your chest far more than breathing does. When that happens the light comes on, and no wind is written until it goes off. Only real breath becomes wind. |
+| **A/B** | Put two takes in slots A and B and switch between them while the scene plays, to hear which is better. |
+| **Punch-in** | Re-record one cue only. The camera reads you again for that cue's window, 2 s either side, and the result is saved as a new take. |
+| **Final cut** | The take you keep. It plays back with the cue sounds, and its log says how it was made. |
+
 ## How a take works
 
-1. **Record** (or press `R`). The camera turns on and the SDK looks for your face and chest. A small mirrored preview and the SDK's own hint ("Move closer", "Center your face") help you frame yourself.
+![A take: finding you, 4 s of calibration, a 3 s count-in and the 20 s scene with its three cues; then the camera turns off and the take becomes a lane you can compare, punch in and keep](docs/diagrams/take.png)
+
+1. **Record** (or press `R`). The camera turns on and the SDK looks for your face and chest. A small mirrored preview and the SDK's own hint ("Move closer", "Center your face") help you frame yourself. This search is not charged.
 2. **Calibration, 4 s.** Breathe normally. The app learns which way your chest trace moves when you exhale, and how big your breaths are. If it can't tell, it falls back to a default, and the take log says so.
 3. **Count-in, 3 s**, then the slate.
-4. **The scene, 20 s.** Exhale to fill the sail. Three cues are marked on the cue sheet: *Sail fills* at 6 s, *Buoy bell* at 12 s, *Water settles* from 17 to 20 s.
-5. **The camera turns off.** The take becomes a lane of wind under the cues. Play it back (`Space`), put it in slot A or B to compare, punch in over one cue window (`P`), or keep it for the final cut.
+4. **The scene, 20 s.** Exhale to fill the sail and hit the cues.
+5. **The camera turns off.** The take becomes a lane of wind under the cues. Play it back (`Space`), put it in slot A or B to compare, punch in over one cue window (`P`), or keep it for the final cut. Press `Esc` at any time to stop: the camera turns off and nothing of that take is kept.
 
 ## How breath becomes wind
 
-The SDK sends the upper chest trace (`CHEST_BREATHING`) at about 30 samples a second. No other metric is requested.
+![Five steps: you breathe out, the SDK sees your chest move, the app cleans the trace, the on-air light checks it is really breath, and the wind fills the sail; when the light is on, no wind is written](docs/diagrams/breath-to-wind.png)
+
+In more detail: the SDK sends the upper chest trace (`CHEST_BREATHING`) at about 30 samples a second. No other metric is requested.
 
 - **Signal.** The app removes a slow baseline from the trace, smooths it lightly, and takes its slope.
 - **Wind.** Only the exhale direction makes wind. The slope is divided by your calibrated breath size and clipped to 0–1.2, with a small floor so stillness reads as zero. Wind rises quickly and falls more slowly.
@@ -28,6 +50,18 @@ The SDK sends the upper chest trace (`CHEST_BREATHING`) at about 30 samples a se
   - the slope jumps past three times your calibrated breath size (with a fixed minimum) twice in a row (movement or talking).
 
   After a hold, wind stays off for another 1.5 s so the jolt of sitting back is not read as breath. Every lit stretch, and the reason for it, is written into the take's notes.
+
+## What runs where
+
+![The camera feeds the SmartSpectra SDK inside the Electron main process; the sandboxed page gets only the chest trace and a small framing preview, and turns the trace into wind, sound and in-memory takes; only the SDK talks to Presage, to check the key and meter credits](docs/diagrams/architecture.png)
+
+The app has two halves, and the wall between them is on purpose.
+
+- **The main process** (`src/main/`) holds the API key and runs the SmartSpectra SDK. Each take is its own SDK session, and it stops itself after 34 s of reading. It passes on only the chest trace, the SDK's framing hints, and a small preview for the first 7 s.
+- **The page** (`src/renderer/`) is sandboxed and has no network access. It turns the trace into wind, draws the scene, plays the sound and keeps the takes in memory.
+- **Only the SDK talks to Presage**, to check the key and meter credits. The SDK can also send automatic "LLM insights"; the app ends every take before the first one is due, and only counts any that arrive.
+
+The diagrams are HTML files in `docs/diagrams/`. `npm run diagrams` turns them back into the PNGs above.
 
 ## Run it
 
@@ -121,6 +155,7 @@ npm run typecheck
 | `src/renderer/scene/`, `audio/`, `ui/` | Cut-paper scene, wind and cue sounds (Web Audio), views |
 | `assets/sample-take.json` | The bundled sample: a real SDK chest trace, numbers only |
 | `spike/` | The signal spike that decided the design (`RESULTS.md`, in Vietnamese) |
+| `docs/diagrams/` | The three README diagrams as HTML, and their PNGs (`npm run diagrams`) |
 | `docs/superpowers/` | Design spec and implementation plans, including every decision made while building |
 | `design/` | Design brief, the three concepts, the scorecard and screenshots of the real app |
 
